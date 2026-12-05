@@ -1,4 +1,4 @@
-import { Icon, Logo } from '../components/ui.jsx';
+import { Icon } from '../components/ui.jsx';
 import { go, useDemo } from '../store.jsx';
 
 const STEPS = [
@@ -14,26 +14,15 @@ export default function About() {
   const { resetDemo } = useDemo();
   return (
     <div className="stack about">
-      <section className="hero">
-        <div className="hero-text">
-          <div className="hero-brand"><Logo size={44} /><span>Nirikkhon</span></div>
-          <h2 className="hero-title">Verified cash flow for fairer SME loans.</h2>
-          <p className="hero-lead">
-            <em>Nirikkhon</em> means “careful inspection” in Bangla. It helps SME credit officers at Bangladeshi banks and NBFIs read a small
-            business’s bank statement, bKash statement and courier payouts in minutes, see what is real, and size a loan the borrower can repay.
-          </p>
-          <div className="btn-row">
-            <button className="btn btn-primary" onClick={() => { resetDemo(); go('/request'); }}>Start guided demo <Icon name="arrow" size={16} /></button>
-            <a className="btn btn-secondary on-dark" href="#/evidence">Jump to evidence</a>
-          </div>
+      <header className="page-head">
+        <div>
+          <h1 className="sh-title">About Nirikkhon</h1>
+          <p className="sh-try"><span className="bn" lang="bn">নিরীক্ষণ</span> means “careful inspection” in Bangla.</p>
         </div>
-        <div className="hero-card" aria-hidden="true">
-          <div className="hc-row"><span>Claimed</span><span className="hc-strike">Tk 4.9 lakh/month</span></div>
-          <div className="hc-row hc-teal"><span>✓ Verified</span><span>Tk 2.1 lakh/month</span></div>
-          <div className="hc-row hc-amber"><span>⚑ Flags</span><span>3 found</span></div>
-          <div className="hc-row"><span>Safe loan</span><span>Tk 2,80,000</span></div>
-        </div>
-      </section>
+        <button className="btn btn-amber btn-lg" onClick={() => { resetDemo(); go('/request'); }}>
+          <Icon name="play" size={16} /> Start guided demo
+        </button>
+      </header>
 
       <div className="grid-2">
         <section className="card">
@@ -75,10 +64,33 @@ export default function About() {
         </div>
       </section>
 
+      <div className="grid-2">
+        <section className="card">
+          <div className="card-body">
+            <h2 className="card-title">In this prototype</h2>
+            <ul className="about-list">
+              <li>Clickable screens for one synthetic loan file.</li>
+              <li>Live loan arithmetic: the stress slider and the officer’s own amount.</li>
+              <li>Source links, flag actions, officer decision and audit log (kept in the browser only).</li>
+            </ul>
+          </div>
+        </section>
+        <section className="card">
+          <div className="card-body">
+            <h2 className="card-title">Planned for the build phase</h2>
+            <ul className="about-list">
+              <li>Reading real statement layouts into transactions with page and row sources.</li>
+              <li>Balance, PDF metadata and money-flow checks on uploaded files.</li>
+              <li>Memo drafting and a true replay from the raw files.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
       <div className="about-note">
         <Icon name="alert" size={16} />
         <span>
-          Static mockup for Aethermind 2026 Round 1. No backend or AI code yet; built Dec 11–20. All names, accounts and amounts are synthetic.
+          Static mockup for Aethermind 2026 Round 1. No backend or AI code yet; the build phase is Dec 11–20. All names, accounts and amounts are synthetic.
         </span>
       </div>
     </div>

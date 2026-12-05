@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { borrower, demoSteps, kpis, queue } from '../data.js';
+import { queue } from '../data.js';
 import { tk } from '../format.js';
 import { Badge, Card, Icon, StatusBadge } from '../components/ui.jsx';
 import { go, useDemo } from '../store.jsx';
@@ -21,54 +21,19 @@ export default function Queue() {
 
   return (
     <div className="stack">
-      <section className="start-banner" aria-labelledby="start-t">
-        <div className="sb-text">
-          <div className="sb-kicker">Guided demo · about 2 minutes</div>
-          <h2 id="start-t" className="sb-title">Follow one loan file from request to credit memo.</h2>
-          <p className="sb-lead">
-            {borrower.name} sells sarees on Facebook and asks for <strong>{tk(borrower.requested)}</strong>. Her statements suggest
-            Tk 4.9 lakh a month. Nirikkhon checks every transaction, finds what is real, and suggests a loan she can repay.
-            The officer makes the final decision.
-          </p>
-          <ol className="sb-steps" aria-label="Demo steps">
-            {demoSteps.map((s, i) => (
-              <li key={s.path}><span aria-hidden="true">{i + 1}</span>{s.label}</li>
-            ))}
-          </ol>
+      <header className="page-head">
+        <div>
+          <h1 className="sh-title">Officer queue</h1>
+          <p className="sh-try">Rina’s file is the live demo. The other rows are samples.</p>
         </div>
         <button className="btn btn-amber btn-lg" onClick={start}>
           <Icon name="play" size={16} /> Start guided demo
         </button>
-      </section>
-
-      <div className="kpi-row">
-        <div className="kpi">
-          <div className="kpi-label">Files this month</div>
-          <div className="kpi-value">{kpis.filesThisMonth}</div>
-          <div className="kpi-note">Mirpur Branch · SME desk</div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-label">
-            Avg review time <Badge tone="info">Target</Badge>
-          </div>
-          <div className="kpi-value">{kpis.avgReview}</div>
-          <div className="kpi-note">was {kpis.avgReviewWas} of manual checking per file</div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-label">Flags caught</div>
-          <div className="kpi-value">{kpis.flagsCaught}</div>
-          <div className="kpi-note">edited statements, round trips, hidden loans</div>
-        </div>
-        <div className="kpi kpi-dark">
-          <div className="kpi-label">Officer decides</div>
-          <div className="kpi-value kpi-small">Every file</div>
-          <div className="kpi-note">Nirikkhon drafts and links evidence. It never approves or rejects.</div>
-        </div>
-      </div>
+      </header>
 
       <Card
         title="Loan files"
-        sub="SME working-capital applications assigned to you. Rina's file is the live demo; the others are sample rows."
+        sub="SME working-capital applications assigned to you."
         pad={false}
       >
         <div className="table-wrap">
@@ -138,7 +103,7 @@ export default function Queue() {
       </Card>
 
       <p className="footnote">
-        All files, names and amounts on this screen are synthetic. Review-time figure is a target for the pilot, not a measured result.
+        All files, names and amounts on this screen are synthetic. Nirikkhon never approves or rejects a loan; the officer does.
       </p>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { BANK, BRANCH, borrower } from '../data.js';
 import { tk } from '../format.js';
-import { Badge, Card, Icon, ScreenHead, StepNav } from '../components/ui.jsx';
+import { Badge, Card, Icon, ScreenHead } from '../components/ui.jsx';
 import { prefersReducedMotion, useDemo } from '../store.jsx';
 
 const DOCS = [
@@ -97,11 +97,6 @@ export default function RequestDocs() {
                 );
               })}
             </ul>
-            {allIn && (
-              <div className="btn-row">
-                <a className="btn btn-primary" href="#/intake">Next: read the files <Icon name="arrow" size={16} /></a>
-              </div>
-            )}
           </Card>
         </div>
 
@@ -187,7 +182,6 @@ export default function RequestDocs() {
           <p className="phone-caption">Borrower view (mockup). Consent is recorded per file in the audit log.</p>
         </div>
       </div>
-      <StepNav path="/request" />
     </div>
   );
 }

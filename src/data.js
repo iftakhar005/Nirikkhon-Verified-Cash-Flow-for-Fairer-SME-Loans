@@ -93,13 +93,6 @@ export const queue = [
   { id: 'NKN-2026-1142', business: 'Tasnim Jamdani Crafts', owner: 'Tasnim Ahmed', sector: 'F-commerce · textiles', requested: 250000, status: 'New', flags: null, received: '04 Dec' },
 ];
 
-export const kpis = {
-  filesThisMonth: 38,
-  avgReview: '14 min',
-  avgReviewWas: '~2 days',
-  flagsCaught: 23,
-};
-
 // ----- Monthly income (claimed vs verified) --------------------------------
 // Claimed = raw sum of every credit / balance increase across all files, as presented.
 // Verified = business inflow after removing round trips, own-account sweeps, loans,
@@ -267,42 +260,48 @@ export const demoSteps = [
     label: 'Request',
     title: 'Request documents',
     headline: 'Rina shares her files from her phone, with consent in Bangla.',
-    hint: 'Click “Request documents”, then tap the SMS link on the phone and press “আমি সম্মত (I agree)”. The four files arrive one by one.',
+    tryIt: 'Try it: press “Request documents”, tap the link on the phone, then agree.',
+    nextLabel: 'Next: read the files',
   },
   {
     path: '/intake',
     label: 'Intake',
     title: 'File intake',
     headline: '612 transactions read in seconds, each linked to its page and row.',
-    hint: 'Nirikkhon reads the bank, bKash and courier files and keeps a source link for every row. Three things need the officer’s attention.',
+    tryIt: 'Four files become one list of transactions. You can skip the animation.',
+    nextLabel: 'Next: see the evidence',
   },
   {
     path: '/evidence',
     label: 'Evidence',
     title: 'Evidence',
     headline: 'This statement was edited, and two more things inflate income.',
-    hint: 'Pick a flag. The exact rows light up on the statement, with the maths shown. Flag 1 is the big one: Tk 50,000 appears out of nowhere.',
+    tryIt: 'Try it: click a flag. The exact rows light up on the statement.',
+    nextLabel: 'Next: rebuild real income',
   },
   {
     path: '/cashflow',
     label: 'Cash flow',
     title: 'Cash flow',
     headline: 'Real income is Tk 2.1 lakh a month, not Tk 4.9 lakh.',
-    hint: 'Each step down removes money that is not sales: the same money going in circles, a loan, the edited balance. Click a step to see its evidence.',
+    tryIt: 'Try it: click a striped bar to see the evidence behind it.',
+    nextLabel: 'Next: size a safe loan',
   },
   {
     path: '/sizing',
     label: 'Loan size',
     title: 'Loan sizing',
     headline: 'Tk 2,80,000 is safe to lend. Tk 5,00,000 is not.',
-    hint: 'Drag the slider to test a worse sales drop. The recommendation holds up to about a 22.4% drop; the request fails even with no drop at all.',
+    tryIt: 'Try it: drag the slider to test a worse sales drop.',
+    nextLabel: 'Next: draft the credit memo',
   },
   {
     path: '/memo',
     label: 'Memo',
     title: 'Credit memo',
     headline: 'A draft memo where every number links to its proof.',
-    hint: 'Click any number chip to jump to its source. Press “Replay” to re-run everything from the raw files: same result, 0 differences.',
+    tryIt: 'Try it: press “Replay”, then record your decision as the officer.',
+    nextLabel: 'Finish demo',
   },
 ];
 
