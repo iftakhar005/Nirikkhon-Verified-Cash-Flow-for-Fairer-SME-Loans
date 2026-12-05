@@ -1,8 +1,18 @@
-import { useState } from 'react';
-import { BRANCH, EMI_RECOMMENDED, EMI_REQUESTED, borrower, officer } from '../data.js';
+import { useEffect, useRef, useState } from 'react';
+import { BRANCH, EMI_RECOMMENDED, EMI_REQUESTED, TOTAL_TX, borrower, files, officer } from '../data.js';
 import { nowStamp, tk } from '../format.js';
-import { Badge, Card, Chip, FileStrip, Icon } from '../components/ui.jsx';
-import { useDemo } from '../store.jsx';
+import { Badge, Card, Chip, Icon, ScreenHead, StepNav } from '../components/ui.jsx';
+import { prefersReducedMotion, useDemo } from '../store.jsx';
+
+// What the replay re-computes and compares, in order.
+const REPLAY_CHECKS = [
+  { label: 'Re-read 4 raw files', detail: `${files.reduce((s, f) => s + f.pages, 0)} pages` },
+  { label: `Re-extracted ${TOTAL_TX} transactions`, detail: `${TOTAL_TX} of ${TOTAL_TX} identical` },
+  { label: 'Re-ran balance, metadata and transfer checks', detail: '3 of 3 flags identical' },
+  { label: 'Rebuilt monthly income', detail: '6 of 6 monthly totals identical' },
+  { label: 'Re-sized the loan', detail: 'Tk 2,80,000 · EMI Tk 13,444 identical' },
+];
+const REPLAY_STEP_MS = 420;
 
 const EMI_REC = Math.round(EMI_RECOMMENDED); // 13,444
 const EMI_REQ = Math.round(EMI_REQUESTED); // 24,006
@@ -13,7 +23,7 @@ function MemoEN({ flag1 }) {
       <h3>1. Business summary</h3>
       <p>
         Rina Akter runs <strong>Rina's Saree Ghor</strong>, a Facebook (f-commerce) saree shop in Mirpur-10, Dhaka, since 2021. Customers order on
-        Facebook and pay by Steadfast cash on delivery or bKash. She requests <Chip to="/cashflow">{tk(borrower.requested)}</Chip> working capital to
+        Facebook and pay by Steadfast cash on delivery or bKash. She requests <Chip to="/sizing" tone="neutral">{tk(borrower.requested)}</Chip> working capital to
         buy stock before Eid-ul-Fitr. From the bank statement (9 pages), bKash statement, Steadfast payouts and trade licence,{' '}
         <Chip to="/intake">612 transactions</Chip> were extracted, each linked to its page and row.
       </p>
@@ -77,7 +87,7 @@ function MemoBN({ flag1 }) {
       <p>
         রিনা আক্তার ২০২১ সাল থেকে ঢাকার মিরপুর-১০-এ <strong>Rina's Saree Ghor</strong> নামে একটি ফেসবুকভিত্তিক (এফ-কমার্স) শাড়ির ব্যবসা চালান।
         গ্রাহকেরা ফেসবুকে অর্ডার দেন এবং Steadfast ক্যাশ অন ডেলিভারি বা বিকাশে টাকা পরিশোধ করেন। ঈদুল ফিতরের আগে মজুত কেনার জন্য তিনি{' '}
-        <Chip to="/cashflow">৫,০০,০০০ টাকা</Chip> চলতি মূলধন ঋণ চেয়েছেন। জমা দেওয়া কাগজপত্র থেকে <Chip to="/intake">৬১২টি লেনদেন</Chip> বের করা হয়েছে,
+        <Chip to="/sizing" tone="neutral">৫,০০,০০০ টাকা</Chip> চলতি মূলধন ঋণ চেয়েছেন। জমা দেওয়া কাগজপত্র থেকে <Chip to="/intake">৬১২টি লেনদেন</Chip> বের করা হয়েছে,
         প্রতিটির পৃষ্ঠা ও সারির লিংকসহ।
       </p>
 
@@ -139,29 +149,44 @@ const FLAG1_TEXT = {
 
 export default function Memo() {
   const [lang, setLang] = useState('en');
-  const [replay, setReplay] = useState({ state: 'idle', at: null });
+  // step: -1 idle, 0..n running, n done
+  const [replay, setReplay] = useState({ step: -1, at: null });
   const { audit, log, flagStatus } = useDemo();
+  const n = REPLAY_CHECKS.length;
+  const running = replay.step >= 0 && replay.step < n;
+  const finished = replay.step === n;
+  const logged = useRef(false);
+
+  useEffect(() => {
+    if (!running) return undefined;
+    const t = setTimeout(() => setReplay((r) => ({ ...r, step: r.step + 1 })), prefersReducedMotion() ? 0 : REPLAY_STEP_MS);
+    return () => clearTimeout(t);
+  }, [running, replay.step]);
+
+  useEffect(() => {
+    if (finished && !logged.current) {
+      logged.current = true;
+      setReplay((r) => ({ ...r, at: nowStamp() }));
+      log('System', 'Replay: re-ran from raw files. Identical result, 0 differences.');
+    }
+  }, [finished, log]);
 
   const runReplay = () => {
-    setReplay({ state: 'running', at: null });
-    setTimeout(() => {
-      const at = nowStamp();
-      setReplay({ state: 'done', at });
-      log('System', 'Replay: re-ran from raw files. Identical result, 0 differences.');
-    }, 1400);
+    logged.current = false;
+    setReplay({ step: 0, at: null });
   };
 
   const f1 = FLAG1_TEXT[lang][flagStatus[1]] || FLAG1_TEXT[lang].open;
 
   return (
     <div className="stack">
-      <FileStrip />
+      <ScreenHead path="/memo" />
       <div className="grid-memo">
         <article className="memo">
           <header className="memo-head">
             <div>
               <div className="memo-kicker">{lang === 'en' ? 'Credit memo · Draft v1' : 'ক্রেডিট মেমো · খসড়া v1'}</div>
-              <h2 className="memo-title">{borrower.business} — {borrower.name}</h2>
+              <h3 className="memo-title">{borrower.business} — {borrower.name}</h3>
               <div className="memo-meta">
                 {borrower.fileId} · {BRANCH} · Prepared for {officer.name}, {officer.role} · 02 Dec 2026
               </div>
@@ -175,7 +200,9 @@ export default function Memo() {
             <Icon name="link" size={13} /> Every number is a chip. Click it to open its source line (Evidence, Cash flow or Loan sizing).
           </div>
 
-          {lang === 'en' ? <MemoEN flag1={f1} /> : <MemoBN flag1={f1} />}
+          <div key={lang} className="fade-in">
+            {lang === 'en' ? <MemoEN flag1={f1} /> : <MemoBN flag1={f1} />}
+          </div>
 
           <div className="decision">
             <div className="decision-t">Officer decision (not made by Nirikkhon)</div>
@@ -197,24 +224,38 @@ export default function Memo() {
         </article>
 
         <div className="stack">
-          <Card title="Replay check" sub="Re-run every step from the raw uploaded files and compare with this memo.">
-            <button className="btn btn-primary" onClick={runReplay} disabled={replay.state === 'running'}>
-              <Icon name="replay" size={16} /> {replay.state === 'running' ? 'Re-running…' : 'Replay'}
+          <Card title="Replay check" sub="Re-run every step from the raw uploaded files and compare with this memo. Same files must give the same answer.">
+            <button className="btn btn-primary" onClick={runReplay} disabled={running}>
+              <Icon name="replay" size={16} /> {running ? 'Re-running…' : finished ? 'Replay again' : 'Replay'}
             </button>
-            {replay.state === 'running' && <p className="small muted replay-run">Reading 4 files · re-extracting 612 transactions · re-checking…</p>}
-            {replay.state === 'done' && (
+            {replay.step >= 0 && (
+              <ol className="replay-steps" aria-live="polite">
+                {REPLAY_CHECKS.map((c, i) => {
+                  const st = i < replay.step ? 'done' : i === replay.step ? 'run' : 'todo';
+                  return (
+                    <li key={c.label} className={`rs rs-${st}`}>
+                      <span className="rs-dot" aria-hidden="true">{st === 'done' ? <Icon name="check" size={12} /> : ''}</span>
+                      <span className="rs-l">{c.label}</span>
+                      <span className="rs-d">{st === 'done' ? c.detail : st === 'run' ? 'running…' : 'waiting'}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+            {finished && (
               <div className="replay-ok" role="status">
-                <div className="replay-line"><Icon name="check" size={16} /> Re-ran from raw files · identical result · 0 differences</div>
-                <div className="small">Compared: 612 transactions, 3 flags, 6 monthly totals, 1 recommendation</div>
-                <div className="small mono">{replay.at}</div>
+                <div className="replay-big"><span className="replay-zero">0</span> differences</div>
+                <div className="replay-line"><Icon name="check" size={16} /> Re-ran from raw files · identical result</div>
+                <div className="small">Compared: {TOTAL_TX} transactions, 3 flags, 6 monthly totals, 1 recommendation</div>
+                {replay.at && <div className="small mono">{replay.at}</div>}
               </div>
             )}
           </Card>
 
           <Card title="Audit log" sub="Who did what, when. Officer overrides always carry a reason." pad={false}>
-            <ol className="audit">
+            <ol className="audit" tabIndex={0} aria-label="Audit log entries, newest first">
               {[...audit].reverse().map((a, i) => (
-                <li key={i} className={a.live ? 'audit-live' : ''}>
+                <li key={`${a.t}-${i}`} className={a.live ? 'audit-live' : ''}>
                   <div className="audit-t">
                     <span className="mono">{a.t}</span>
                     {a.override && <Badge tone="amber">Override</Badge>}
@@ -228,6 +269,7 @@ export default function Memo() {
           </Card>
         </div>
       </div>
+      <StepNav path="/memo" />
     </div>
   );
 }
