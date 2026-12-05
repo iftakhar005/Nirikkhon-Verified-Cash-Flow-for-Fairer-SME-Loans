@@ -162,10 +162,24 @@ npm run preview  # serve the production build
 
 ## AI tools used
 
-- **Claude (Anthropic):** research, pitch deck drafting, and generating the code for this mockup.
-- [add any other tools you use]
+- **Claude and Claude Code (Anthropic):** research, pitch deck drafting, and writing and testing the code and documentation for this mockup.
 
-**Planned AI components for the build phase** (not in this repo):
+## Open-source and third-party tools
+
+| Tool | Used for | Licence |
+|------|----------|---------|
+| React and React DOM 18 | User interface | MIT |
+| Vite 5 with `@vitejs/plugin-react` | Development server and production build | MIT |
+| Inter, Space Grotesk, Noto Sans Bengali (loaded from Google Fonts) | Typefaces | SIL Open Font License 1.1 |
+| Playwright (`playwright-core`) with Microsoft Edge | Automated browser checks during development; not part of this repo | Apache 2.0 (Playwright) |
+| Node.js and npm | Running the build | MIT (Node.js), Artistic 2.0 (npm) |
+| GitHub and Vercel | Code hosting and static deployment | Third-party services |
+
+The app calls no outside APIs. Google Fonts is the only outside resource the page loads.
+
+## Planned AI components
+
+For the build phase (not in this repo):
 
 - Vision-LLM document extraction with page/row provenance.
 - Anomaly scoring on the transaction graph, with SHAP-based reasons shown in plain language.
