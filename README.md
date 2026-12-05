@@ -52,17 +52,17 @@ All people, businesses, account numbers and amounts in this repo are invented.
 
 ## How to demo (about 2 minutes)
 
-Best at 1440×900 or 1920×1080. Every demo step has a 6-step progress bar at the top and a fixed **Back / Next** bar at the bottom. The **← →** keys also move between steps.
+Best at 1440×900 or 1920×1080. Every file screen shows a 6-step progress bar at the top and **Back / Next** buttons at the bottom; the sidebar still lets you jump anywhere. Short green "What you're seeing" notes explain each screen; hide them with **Hints on/off** in the top bar (e.g. for the video).
 
-1. **Intro** (`/#/`, ~15 s): the whole case on one card: asks Tk 5,00,000, statements seem to show Tk 4.9 lakh, verified Tk 2.1 lakh, 3 flags, safe to lend Tk 2,80,000. Click **Start guided demo** (this also resets the demo).
-2. **Request** (~20 s): **Request documents** → tap the SMS link on the phone → **আমি সম্মত (I agree)**. The four files arrive one by one. **Next**.
-3. **Intake** (~10 s): about 4 seconds of simulated processing (**Skip animation** if short on time): 612 transactions, 3 flags. **Next**.
-4. **Evidence** (~25 s): point at the balance check: **36,210 + 12,000 = 48,210 ≠ 98,210**. Click **Flag 2** (the rows light up and the bKash page appears), then **Flag 3**. Optionally press **Ask borrower for original** on flag 1.
-5. **Cash flow** (~15 s): **Tk 4.9 lakh** is struck through and counts down to **Tk 2.1 lakh**; the waterfall shows what was removed.
-6. **Loan size** (~15 s): Tk 5 lakh **Fails**, Tk 2.8 lakh **Passes**. Drag the slider to 23%: the recommendation fails; at 22% it passes.
-7. **Memo** (~20 s): switch to **বাংলা** or click a number chip to jump to its source; press **Replay** (**0 differences**); then record an **Officer decision** and show it in the audit log. **Finish demo** returns to the intro.
+1. **Queue** (`/#/`): click **Start guided demo**. This also resets the demo.
+2. **Request** (~20 s): click **Request documents** → tap the SMS link on the phone → press **আমি সম্মত (I agree)**. The four files arrive one by one. Click **Next**.
+3. **Intake** (~10 s): processing runs for about 4 seconds (**Skip animation** if short on time): 612 transactions, 3 flags. Click **Next**.
+4. **Evidence** (~30 s): the headline says *This statement was edited*. Click **Show the maths on the statement** and point at the balance check: **36,210 + 12,000 = 48,210 ≠ 98,210**. Click **Flag 2** (the statement scrolls to the round trip and the bKash page appears), then **Flag 3**. Optionally press **Ask borrower for original** on flag 1 (it shows up in the memo and audit log).
+5. **Cash flow** (~20 s): watch **Tk 4.9 lakh** strike through and count down to **Tk 2.1 lakh**; the waterfall shows what was removed and why.
+6. **Loan size** (~20 s): Tk 2,80,000 passes, Tk 5,00,000 fails. Drag the slider (or use arrow keys) to 23%: the recommendation flips to *Fails*; back to 22% it passes. **Back to 20% default** resets it.
+7. **Memo** (~20 s): click a number chip (e.g. **Tk 98,210**) to jump to its source row, come back, switch to **বাংলা**, then press **Replay**: five checks tick off and it ends with **0 differences**.
 
-To start over at any time: **Reset demo** in the top bar.
+To start over at any time: **Reset demo** in the sidebar.
 
 ## Screens and routes
 
@@ -70,37 +70,30 @@ Hash-based routing, so no server rewrites are needed.
 
 | # | Screen | Route |
 |---|--------|-------|
-| – | Intro (home) | `/#/` |
-| – | Officer queue | `/#/queue` |
+| – | Officer queue (home, demo start) | `/#/` |
 | 1 | Request documents / borrower consent (Bangla) | `/#/request` |
 | 2 | File intake | `/#/intake` |
 | 3 | Evidence (statement page + flags) | `/#/evidence` (`?flag=1`, `2`, `3`) |
-| 4 | Cash flow (claimed → verified waterfall; detail on demand) | `/#/cashflow` |
+| 4 | Cash flow (claimed → verified waterfall, monthly chart, table, money flow) | `/#/cashflow` |
 | 5 | Loan sizing (stress slider) | `/#/sizing` |
-| 6 | Credit memo (English/Bangla, replay, officer decision, audit log) | `/#/memo` |
+| 6 | Credit memo (English/Bangla, replay, audit log) | `/#/memo` |
 | – | About | `/#/about` |
 
-## Changes
+## Changes (prototype polish pass)
 
-### Redesign
-
-- **New intro page** that tells the whole story before the demo starts.
-- **Simpler layout:** the sidebar is replaced by one top bar; Back / Next stay fixed at the bottom; arrow keys move between steps.
-- **Less text:** one large headline and one "Try it" line per step (replacing the dismissible hint boxes).
-- **Loan sizing:** two large cards, Requested (Fails) and Recommended (Passes), each with its own bar against the safe limit.
-- **Cash flow:** hero and waterfall first; reasons, monthly figures and money flow open on demand.
-- **New: officer decision** on the memo (approve, different amount with a live instalment check, hold, decline). Kept in the browser and written to the audit log.
-- **New: case summary strip** and **Print memo** on the memo screen.
-- **Removed:** the queue's headline statistics and repeated demo banner. About now separates what is in the prototype from what is planned.
-
-### Earlier polish pass
-
-- **Guided demo** with a 6-step progress bar and a global reset.
-- **Evidence:** picking a flag scrolls to and flashes the exact rows; flag 1 shows the balance check as an equation.
-- **Intake:** short simulated processing with a Skip button, then links to each flag.
-- **Empty state:** the 0-flag sample file in the queue opens a "No flags" panel.
-- **Consistency:** one set of design tokens, short transitions that respect `prefers-reduced-motion`, phone layout, readable contrast, visible focus rings and labelled controls.
-- **Fix:** courier sales rows in the intake sample table no longer link to the balance-break flag.
+- **Guided demo:** "Start guided demo" on the queue, sidebar and About page; a persistent 6-step progress bar (Request → Intake → Evidence → Cash flow → Loan size → Memo); Back/Next on every step; dismissible "What you're seeing" hints with an on/off toggle; a global **Reset demo**.
+- **One idea per screen:** each step opens with a plain-English headline of what it proves. Secondary detail (file tables, monthly chart, money-flow diagram, sizing assumptions, round-trip list) moved into expandable sections. Jargon (round-tripping, bKash, COD, MFI, EMI, net cash flow) has hover/focus tooltips.
+- **Evidence:** picking a flag smoothly scrolls to and flashes the exact rows, and keeps your place (previously every flag click jumped to the top of the page). Flag 1 shows the balance check as an equation: 36,210 + 12,000 = 48,210 ≠ 98,210. Flags are real buttons (no nested interactive controls), and only flag 1 offers "Ask borrower for original".
+- **Cash flow:** animated claimed → verified hero (Tk 4.9 → 2.1 lakh) and a step-down waterfall of what was removed and why, each flagged step linking to its evidence.
+- **Loan sizing:** pass/fail zones under the slider with the ~22.4% break point marked in words; verdicts say how far under/over the safe limit; a reset-to-20% button.
+- **Memo:** Replay ticks through five checks and ends with a large "0 differences"; the requested-amount chip now links to loan sizing.
+- **Empty state:** the 0-flag sample file in the queue opens a short "No flags" panel.
+- **Intake:** ~4-second simulated processing with a progress bar, counting transactions and a Skip button; it plays once per demo run, then a "3 things need attention" summary links straight to each flag.
+- **Design system:** one token set (colour, spacing, radius, type scale, motion) in `src/styles.css`; brand colours aligned to the deck (teal `#0E6E62`, mint `#8FD8C6`, amber `#E3A019` with dark text); consistent buttons, cards, badges and tables.
+- **Motion:** under-300 ms screen and state transitions; all motion is switched off under `prefers-reduced-motion`.
+- **Responsive:** tuned for 1440×900 and 1920×1080, usable at 1280; on phones the sidebar becomes a menu, the stepper compacts, flags come before the statement, and the borrower consent screen fills the screen like a real phone flow.
+- **Accessibility:** muted text darkened to ≥ 4.5:1; visible focus rings (teal on light, mint on dark); `aria-label`s on icon buttons; screen-reader text for flagged rows, step state and animated numbers; flags always carry an icon and words, never colour alone.
+- **Fixes:** in the intake sample table, courier sales rows (34, 42) linked to the balance-break flag; they are now plain source references.
 - No new dependencies.
 
 ## Planned architecture (build phase, Dec 11–20)

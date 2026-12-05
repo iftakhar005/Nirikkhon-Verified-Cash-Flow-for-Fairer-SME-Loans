@@ -51,7 +51,8 @@ export function DemoProvider({ children }) {
   const [request, setRequest] = useState({ stage: 'idle', uploaded: [] });
   const [stress, setStress] = useState(0.2);
   const [intakeDone, setIntakeDone] = useState(false);
-  const [decision, setDecision] = useState(null);
+  const [hintsOn, setHintsOn] = useState(true);
+  const [dismissed, setDismissed] = useState({});
   const [resetCount, setResetCount] = useState(0);
 
   const log = useCallback((who, what, override = false) => {
@@ -65,7 +66,8 @@ export function DemoProvider({ children }) {
     setRequest({ stage: 'idle', uploaded: [] });
     setStress(0.2);
     setIntakeDone(false);
-    setDecision(null);
+    setDismissed({});
+    setHintsOn(true);
     setResetCount((n) => n + 1);
   }, []);
 
@@ -85,12 +87,14 @@ export function DemoProvider({ children }) {
       setStress,
       intakeDone,
       setIntakeDone,
-      decision,
-      setDecision,
+      hintsOn,
+      setHintsOn,
+      dismissed,
+      dismissHint: (key) => setDismissed((d) => ({ ...d, [key]: true })),
       resetDemo,
       resetCount,
     }),
-    [flagStatus, flagNotes, extraAudit, log, request, stress, intakeDone, decision, resetDemo, resetCount],
+    [flagStatus, flagNotes, extraAudit, log, request, stress, intakeDone, hintsOn, dismissed, resetDemo, resetCount],
   );
   return <DemoCtx.Provider value={value}>{children}</DemoCtx.Provider>;
 }

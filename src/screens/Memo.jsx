@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BRANCH, EMI_RECOMMENDED, EMI_REQUESTED, TOTAL_TX, borrower, files, officer } from '../data.js';
 import { nowStamp, tk } from '../format.js';
-import { Badge, Card, Chip, Icon, ScreenHead } from '../components/ui.jsx';
-import Decision, { DECISIONS, decisionText } from '../components/Decision.jsx';
+import { Badge, Card, Chip, Icon, ScreenHead, StepNav } from '../components/ui.jsx';
 import { prefersReducedMotion, useDemo } from '../store.jsx';
 
 // What the replay re-computes and compares, in order.
@@ -152,7 +151,7 @@ export default function Memo() {
   const [lang, setLang] = useState('en');
   // step: -1 idle, 0..n running, n done
   const [replay, setReplay] = useState({ step: -1, at: null });
-  const { audit, log, flagStatus, decision } = useDemo();
+  const { audit, log, flagStatus } = useDemo();
   const n = REPLAY_CHECKS.length;
   const running = replay.step >= 0 && replay.step < n;
   const finished = replay.step === n;
@@ -182,12 +181,6 @@ export default function Memo() {
   return (
     <div className="stack">
       <ScreenHead path="/memo" />
-      <dl className="glance" aria-label="The case at a glance">
-        <div><dt>Asked for</dt><dd>{tk(borrower.requested)}</dd></div>
-        <div><dt>Verified income</dt><dd>Tk 2.1 lakh<small>/month</small></dd></div>
-        <div className="glance-flag"><dt><Icon name="flag" size={13} /> Flags</dt><dd>3 found</dd></div>
-        <div className="glance-good"><dt><Icon name="check" size={13} /> Recommended</dt><dd>{tk(280000)}</dd></div>
-      </dl>
       <div className="grid-memo">
         <article className="memo">
           <header className="memo-head">
@@ -198,14 +191,9 @@ export default function Memo() {
                 {borrower.fileId} · {BRANCH} · Prepared for {officer.name}, {officer.role} · 02 Dec 2026
               </div>
             </div>
-            <div className="memo-tools">
-              <div className="seg" role="group" aria-label="Memo language">
-                <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')} aria-pressed={lang === 'en'}>English</button>
-                <button className={lang === 'bn' ? 'on bn' : 'bn'} onClick={() => setLang('bn')} aria-pressed={lang === 'bn'} lang="bn">বাংলা</button>
-              </div>
-              <button className="btn btn-secondary btn-sm" onClick={() => window.print()}>
-                <Icon name="file" size={14} /> Print memo
-              </button>
+            <div className="seg" role="group" aria-label="Memo language">
+              <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')} aria-pressed={lang === 'en'}>English</button>
+              <button className={lang === 'bn' ? 'on bn' : 'bn'} onClick={() => setLang('bn')} aria-pressed={lang === 'bn'} lang="bn">বাংলা</button>
             </div>
           </header>
           <div className="memo-tip">
@@ -219,27 +207,24 @@ export default function Memo() {
           <div className="decision">
             <div className="decision-t">Officer decision (not made by Nirikkhon)</div>
             <div className="decision-opts">
-              {DECISIONS.map((d) => (
-                <span key={d.id} className={decision?.choice === d.id ? 'opt opt-on' : 'opt'}>
-                  {decision?.choice === d.id ? '☑' : '☐'} {d.label}
-                </span>
-              ))}
+              <span className="opt">☐ Approve as recommended</span>
+              <span className="opt">☐ Approve a different amount</span>
+              <span className="opt">☐ Decline</span>
+              <span className="opt">☐ Hold for original statement</span>
             </div>
-            {decision && <p className="decision-rec">Recorded by {officer.name}: {decisionText(decision)}{decision.reason ? ` Reason: ${decision.reason}` : ''}</p>}
           </div>
 
           <footer className="memo-foot">
             <Icon name="alert" size={14} />
             <span>
               Decision support only. The credit officer makes the final decision.
-              <span className="print-only"> Demo · synthetic data.</span>
               {lang === 'bn' && <span className="bn" lang="bn"> শুধু সিদ্ধান্ত গ্রহণে সহায়তা। চূড়ান্ত সিদ্ধান্ত নেবেন ক্রেডিট অফিসার।</span>}
             </span>
           </footer>
         </article>
 
-        <div className="stack memo-side">
-          <Card title="1. Replay check" sub="Re-run every step from the raw uploaded files and compare with this memo. Same files must give the same answer.">
+        <div className="stack">
+          <Card title="Replay check" sub="Re-run every step from the raw uploaded files and compare with this memo. Same files must give the same answer.">
             <button className="btn btn-primary" onClick={runReplay} disabled={running}>
               <Icon name="replay" size={16} /> {running ? 'Re-running…' : finished ? 'Replay again' : 'Replay'}
             </button>
@@ -267,8 +252,6 @@ export default function Memo() {
             )}
           </Card>
 
-          <Decision />
-
           <Card title="Audit log" sub="Who did what, when. Officer overrides always carry a reason." pad={false}>
             <ol className="audit" tabIndex={0} aria-label="Audit log entries, newest first">
               {[...audit].reverse().map((a, i) => (
@@ -286,6 +269,7 @@ export default function Memo() {
           </Card>
         </div>
       </div>
+      <StepNav path="/memo" />
     </div>
   );
 }

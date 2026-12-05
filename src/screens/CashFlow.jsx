@@ -1,6 +1,6 @@
 import { income, months, reconciliation } from '../data.js';
 import { groupBD, lakh, tk } from '../format.js';
-import { Badge, Card, CountUp, Disclosure, Icon, ScreenHead, Term } from '../components/ui.jsx';
+import { Badge, Card, CountUp, Disclosure, Icon, ScreenHead, StepNav, Term } from '../components/ui.jsx';
 
 const C_CLAIMED = '#7D8A9C';
 const C_VERIFIED = '#0E6E62';
@@ -201,13 +201,10 @@ export default function CashFlow() {
 
       <Card
         title="What was removed, and why"
-        sub="Six-month totals: Tk 29.4 lakh came in, Tk 12.6 lakh was real sales. Striped bars are flags."
+        sub="6-month totals in Tk lakh: 29.4 lakh came in, 12.6 lakh was real sales. That is Tk 4.9 lakh → Tk 2.1 lakh a month. Flagged steps link to their evidence."
       >
         <Waterfall />
         <p className="wf-swipe" aria-hidden="true">Swipe the chart sideways to see all steps →</p>
-      </Card>
-
-      <Disclosure title="Why each amount was removed" sub="One plain reason per step, with a link to the evidence.">
         <ol className="wf-why">
           {reconciliation.map((r, i) => {
             const info = STEP_INFO[i];
@@ -224,15 +221,22 @@ export default function CashFlow() {
             );
           })}
         </ol>
-      </Disclosure>
+      </Card>
 
-      <Disclosure title="Month by month" sub="June is the weakest month (Tk 1.5 lakh). The loan is sized on it.">
+      <Disclosure
+        title="By month: claimed vs verified"
+        sub="June is the weakest month (Tk 1.5 lakh). The loan is sized on it."
+        defaultOpen={false}
+      >
         <div className="legend legend-left">
           <span><i style={{ background: C_CLAIMED }} /> Claimed (grey)</span>
           <span><i style={{ background: C_VERIFIED }} /> Verified (green)</span>
         </div>
         <BarChart />
-        <div className="table-wrap month-table">
+      </Disclosure>
+
+      <Disclosure title="Monthly income table" sub="Statement period 1 May – 31 Oct 2026" pad={false}>
+        <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
@@ -281,6 +285,7 @@ export default function CashFlow() {
       </Disclosure>
 
       <p className="footnote">Synthetic demo data. Total verified inflow over 6 months: Tk {groupBD(income.verifiedTotal)}.</p>
+      <StepNav path="/cashflow" nextLabel="Next: size a safe loan" />
     </div>
   );
 }

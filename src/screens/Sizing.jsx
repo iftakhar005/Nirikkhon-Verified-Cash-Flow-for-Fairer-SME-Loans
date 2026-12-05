@@ -1,34 +1,42 @@
 import { EMI_RECOMMENDED, EMI_REQUESTED, STRESS_BREAKPOINT, sizeAt, sizing } from '../data.js';
 import { groupBD, tk } from '../format.js';
-import { Card, Disclosure, Icon, ScreenHead, Term } from '../components/ui.jsx';
+import { Badge, Card, Disclosure, Icon, ScreenHead, StepNav, Term } from '../components/ui.jsx';
 import { useDemo } from '../store.jsx';
 
 const fmt2 = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const SLIDER_MAX = 40;
 const BREAK_PCT = (STRESS_BREAKPOINT * 100).toFixed(1); // "22.4"
 
-// One loan amount against the safe limit: verdict, instalment, bar and a plain sentence.
-function Option({ kind, amount, principal, value, limit, children }) {
+function Verdict({ pass, children }) {
+  return pass ? (
+    <Badge tone="teal" icon="check">Passes{children}</Badge>
+  ) : (
+    <Badge tone="amber" icon="alert">Fails{children}</Badge>
+  );
+}
+
+function EmiBar({ label, value, limit, max }) {
   const pass = value <= limit;
-  const max = 26000;
   return (
-    <section className={`cmp ${pass ? 'cmp-pass' : 'cmp-fail'}`} aria-label={`${kind} loan`}>
-      <div className="cmp-head">
-        <span className="cmp-k">{kind}</span>
-        <span className="cmp-stamp"><Icon name={pass ? 'check' : 'alert'} size={16} /> {pass ? 'Passes' : 'Fails'}</span>
+    <div className="emibar">
+      <div className="emibar-top">
+        <span>{label}</span>
+        <span className="cell-strong">{tk(value)}/month</span>
       </div>
-      <div className="cmp-v">{amount}</div>
-      <div className="cmp-d">{tk(principal)} · 24 months · 14% p.a.</div>
-      <div className="cmp-emi"><Term k="EMI">Instalment</Term> <strong>{tk(value)}</strong>/month</div>
       <div className="emibar-track" aria-hidden="true">
         <div className={`emibar-fill ${pass ? 'pass' : 'fail'}`} style={{ width: `${Math.min(100, (value / max) * 100)}%` }} />
         <div className="emibar-limit" style={{ left: `${(limit / max) * 100}%` }}>
           <span>Safe limit {tk(limit)}</span>
         </div>
       </div>
-      <p className="cmp-gap">{pass ? `${tk(limit - value)} under the safe limit` : `${tk(value - limit)} over the safe limit`}</p>
-      <p className="cmp-why">{children}</p>
-    </section>
+      <div className="emibar-verdict">
+        {pass ? (
+          <Verdict pass>: {tk(limit - value)} under the safe limit</Verdict>
+        ) : (
+          <Verdict pass={false}>: {tk(value - limit)} over the safe limit</Verdict>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -38,6 +46,7 @@ export default function Sizing() {
   const pct = Math.round(stress * 100);
   const reqPass = EMI_REQUESTED <= s.safeEmi;
   const recPass = EMI_RECOMMENDED <= s.safeEmi;
+  const maxBar = 26000;
 
   return (
     <div className="stack">
@@ -46,7 +55,7 @@ export default function Sizing() {
       <div className="grid-sizing">
         <Card
           title={<>Stress test: what if sales drop?</>}
-          sub="Sized on the weakest month (June), not the average."
+          sub="Sized on the weakest month (June), not the average. Move the slider; all arithmetic runs in your browser."
         >
           <div className="slider-box">
             <label htmlFor="stress" className="slider-label">
@@ -82,17 +91,53 @@ export default function Sizing() {
           </ol>
         </Card>
 
-        <div className="compare" aria-live="polite">
-          <Option kind="Requested" amount="Tk 5 lakh" principal={sizing.requested} value={EMI_REQUESTED} limit={s.safeEmi}>
-            {reqPass
-              ? `Within the safe limit at a ${pct}% drop.`
-              : `That would take ${Math.round((EMI_REQUESTED / s.netCash) * 100)}% of her net cash flow in a weak month. The limit is 35%.`}
-          </Option>
-          <Option kind="Recommended" amount="Tk 2.8 lakh" principal={sizing.recommended} value={EMI_RECOMMENDED} limit={s.safeEmi}>
-            {recPass
-              ? `Takes ${Math.round((EMI_RECOMMENDED / s.netCash) * 100)}% of net cash flow. Holds up to about a ${BREAK_PCT}% drop.`
-              : `It passes up to about a ${BREAK_PCT}% drop. At ${pct}%, consider ${tk(s.maxLoan)}.`}
-          </Option>
+        <div className="stack">
+          <div className="big-out" aria-live="polite">
+            <div>
+              <div className="big-l">Safe instalment at {pct}% drop</div>
+              <div className="big-v">{tk(s.safeEmi)}<small>/month</small></div>
+            </div>
+            <div>
+              <div className="big-l">Maximum safe loan</div>
+              <div className="big-v">{tk(s.maxLoan)}</div>
+            </div>
+          </div>
+
+          <div className="compare">
+            <div className={`cmp ${reqPass ? 'cmp-pass' : 'cmp-fail'}`}>
+              <div className="cmp-head">
+                <span className="cmp-k">Requested</span>
+                <Verdict pass={reqPass}>{reqPass ? '' : ' in weakest month'}</Verdict>
+              </div>
+              <div className="cmp-v">Tk 5 lakh</div>
+              <div className="cmp-d">{tk(sizing.requested)} · 24 months · 14% p.a.</div>
+              <div className="cmp-emi"><Term k="EMI">Instalment</Term> {tk(EMI_REQUESTED)}/month</div>
+              <p className="cmp-why">
+                {reqPass
+                  ? `Within the safe limit of ${tk(s.safeEmi)} at a ${pct}% drop.`
+                  : `Needs ${tk(EMI_REQUESTED)} a month, but only ${tk(s.safeEmi)} is safe at a ${pct}% drop. That would take ${Math.round((EMI_REQUESTED / s.netCash) * 100)}% of her net cash flow.`}
+              </p>
+            </div>
+            <div className={`cmp ${recPass ? 'cmp-pass' : 'cmp-fail'}`}>
+              <div className="cmp-head">
+                <span className="cmp-k">Recommended</span>
+                <Verdict pass={recPass}>{recPass ? '' : ' at this drop'}</Verdict>
+              </div>
+              <div className="cmp-v">Tk 2.8 lakh</div>
+              <div className="cmp-d">{tk(sizing.recommended)} · 24 months · 14% p.a.</div>
+              <div className="cmp-emi"><Term k="EMI">Instalment</Term> {tk(EMI_RECOMMENDED)}/month</div>
+              <p className="cmp-why">
+                {recPass
+                  ? `Within the safe limit of ${tk(s.safeEmi)} at a ${pct}% drop (${Math.round((EMI_RECOMMENDED / s.netCash) * 100)}% of net cash flow). Holds up to about a ${BREAK_PCT}% drop.`
+                  : `Above the safe limit of ${tk(s.safeEmi)} at a ${pct}% drop. It passes up to about a ${BREAK_PCT}% drop. At this level, consider ${tk(s.maxLoan)}.`}
+              </p>
+            </div>
+          </div>
+
+          <Card title="Instalment vs safe limit" sub={`Weakest month, ${pct}% sales drop`}>
+            <EmiBar label="Requested Tk 5,00,000" value={EMI_REQUESTED} limit={s.safeEmi} max={maxBar} />
+            <EmiBar label="Recommended Tk 2,80,000" value={EMI_RECOMMENDED} limit={s.safeEmi} max={maxBar} />
+          </Card>
         </div>
       </div>
 
@@ -132,6 +177,7 @@ export default function Sizing() {
         </p>
       </Disclosure>
 
+      <StepNav path="/sizing" nextLabel="Next: draft the credit memo" />
     </div>
   );
 }

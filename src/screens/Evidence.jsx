@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { BANK, bkashRows, flags, pdfMeta, statementRows } from '../data.js';
 import { groupBD } from '../format.js';
-import { Badge, Disclosure, Icon, ScreenHead, Term } from '../components/ui.jsx';
+import { Badge, Disclosure, Icon, ScreenHead, StepNav, Term } from '../components/ui.jsx';
 import { go, prefersReducedMotion, useDemo } from '../store.jsx';
 
 const STATUS_TEXT = {
@@ -306,6 +306,7 @@ export default function Evidence({ params }) {
           })}
         </div>
       </div>
+      <StepNav path="/evidence" nextLabel="Next: rebuild real income" />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { borrower, demoSteps, glossary, pipelineSteps } from '../data.js';
 import { tk } from '../format.js';
-import { prefersReducedMotion } from '../store.jsx';
+import { prefersReducedMotion, useDemo } from '../store.jsx';
 
 export function Logo({ size = 34 }) {
   return (
@@ -190,42 +190,55 @@ export function FileLine() {
   return (
     <div className="file-line">
       <span className="fl-name">{borrower.business}</span>
-      <span className="fl-meta">asks <strong>{tk(borrower.requested)}</strong> · {borrower.fileId}</span>
+      <span className="fl-meta">{borrower.name} · {borrower.fileId} · requests <strong>{tk(borrower.requested)}</strong> · May–Oct 2026</span>
     </div>
   );
 }
 
-export function ScreenHead({ path }) {
+export function ScreenHead({ path, extra }) {
   const i = stepIndex(path);
   const s = demoSteps[i];
+  const { hintsOn, dismissed, dismissHint } = useDemo();
+  const showHint = hintsOn && !dismissed[path];
   return (
     <header className="screen-head">
-      <div className="sh-kicker">Step {i + 1} of {demoSteps.length} · {s.title}</div>
-      <h1 className="sh-title">{s.headline}</h1>
-      <p className="sh-try">{s.tryIt}</p>
+      <div className="sh-text">
+        <div className="sh-kicker">Step {i + 1} of {demoSteps.length} · {s.title}</div>
+        <h2 className="sh-title">{s.headline}</h2>
+      </div>
+      {extra}
+      {showHint && (
+        <aside className="hint" aria-label="What you're seeing">
+          <Icon name="info" size={16} />
+          <p><strong>What you’re seeing.</strong> {s.hint}</p>
+          <button className="icon-btn" onClick={() => dismissHint(path)} aria-label="Dismiss this hint">
+            <Icon name="x" size={15} />
+          </button>
+        </aside>
+      )}
     </header>
   );
 }
 
-// Fixed bar under every demo step, so Back and Next are always on screen.
-export function StepDock({ path }) {
+export function StepNav({ path, nextLabel }) {
   const i = stepIndex(path);
   const prev = i > 0 ? demoSteps[i - 1] : null;
   const next = i < demoSteps.length - 1 ? demoSteps[i + 1] : null;
   return (
-    <nav className="dock" aria-label="Previous and next step">
-      <div className="dock-in">
-        <a className="btn btn-secondary" href={prev ? `#${prev.path}` : '#/'}>
-          <Icon name="back" size={16} /> {prev ? `Back: ${prev.label}` : 'Back to intro'}
+    <nav className="step-nav" aria-label="Previous and next step">
+      <a className="btn btn-secondary" href={prev ? `#${prev.path}` : '#/'}>
+        <Icon name="back" size={16} /> {prev ? `Back: ${prev.label}` : 'Back to queue'}
+      </a>
+      <span className="sn-pos" aria-hidden="true">{i + 1} / {demoSteps.length}</span>
+      {next ? (
+        <a className="btn btn-primary" href={`#${next.path}`}>
+          {nextLabel || `Next: ${next.label}`} <Icon name="arrow" size={16} />
         </a>
-        <span className="dock-pos">
-          <strong>{i + 1} / {demoSteps.length}</strong>
-          <span className="dock-keys" aria-hidden="true">or use <kbd>←</kbd> <kbd>→</kbd></span>
-        </span>
-        <a className="btn btn-primary" href={next ? `#${next.path}` : '#/'}>
-          {demoSteps[i].nextLabel} <Icon name="arrow" size={16} />
+      ) : (
+        <a className="btn btn-primary" href="#/">
+          Finish: back to queue <Icon name="arrow" size={16} />
         </a>
-      </div>
+      )}
     </nav>
   );
 }

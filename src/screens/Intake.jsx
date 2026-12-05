@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { files, flags, TOTAL_TX, statementRows } from '../data.js';
 import { groupBD } from '../format.js';
-import { Badge, Card, CountUp, Disclosure, Icon, Pipeline, ScreenHead } from '../components/ui.jsx';
+import { Badge, Card, CountUp, Disclosure, Icon, Pipeline, ScreenHead, StepNav } from '../components/ui.jsx';
 import { prefersReducedMotion, useDemo } from '../store.jsx';
 
 const STEP_MS = 600; // 6 steps ≈ 3.6 s, skippable
@@ -163,6 +163,7 @@ export default function Intake() {
         </div>
       </Disclosure>
 
+      <StepNav path="/intake" nextLabel="Next: see the evidence" />
     </div>
   );
 }
