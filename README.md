@@ -163,7 +163,7 @@ npm run preview  # serve the production build
 ## AI tools used
 
 - **Claude (Anthropic):** research, pitch deck drafting, and generating the code for this mockup.
-- [add any other tools you use]
+
 
 **Planned AI components for the build phase** (not in this repo):
 
