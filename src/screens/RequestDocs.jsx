@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { BANK, BRANCH, borrower } from '../data.js';
 import { tk } from '../format.js';
-import { Badge, Card, FileStrip, Icon } from '../components/ui.jsx';
-import { useDemo } from '../store.jsx';
+import { Badge, Card, Icon, ScreenHead, StepNav } from '../components/ui.jsx';
+import { prefersReducedMotion, useDemo } from '../store.jsx';
 
 const DOCS = [
   { id: 'bank', label: 'Bank statement', hint: 'Last 6 months, PDF from the bank', file: 'Statement_May-Oct_2026.pdf · 9 pages' },
@@ -14,6 +14,13 @@ const DOCS = [
 export default function RequestDocs() {
   const { request, setRequest, log } = useDemo();
   const { stage, uploaded } = request;
+  const phoneRef = useRef(null);
+
+  // When the phone needs a tap, make sure the whole phone is on screen.
+  useEffect(() => {
+    if (stage !== 'sent' && stage !== 'consent') return;
+    phoneRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+  }, [stage]);
 
   // Simulated uploads arrive one by one after consent (front-end timers only).
   useEffect(() => {
@@ -42,12 +49,12 @@ export default function RequestDocs() {
 
   return (
     <div className="stack">
-      <FileStrip />
+      <ScreenHead path="/request" />
       <div className="grid-req">
         <div className="stack">
           <Card
             title="Request documents from the borrower"
-            sub="The borrower gets an SMS link, sees a plain Bangla consent screen, and uploads files from her phone."
+            sub="Rina gets an SMS link, reads a plain Bangla consent screen, and uploads her files from her phone. Nothing is shared without her consent."
           >
             <dl className="kv">
               <div><dt>Borrower</dt><dd>{borrower.name} · {borrower.business}</dd></div>
@@ -65,7 +72,7 @@ export default function RequestDocs() {
                 <Badge tone="teal" icon="check">Request sent by SMS · 10:02</Badge>
               )}
               {stage !== 'idle' && (
-                <button className="btn btn-ghost" onClick={reset}>Reset demo</button>
+                <button className="btn btn-ghost" onClick={reset}>Restart this step</button>
               )}
             </div>
           </Card>
@@ -92,14 +99,14 @@ export default function RequestDocs() {
             </ul>
             {allIn && (
               <div className="btn-row">
-                <a className="btn btn-primary" href="#/intake">Continue to file intake <Icon name="arrow" size={16} /></a>
+                <a className="btn btn-primary" href="#/intake">Next: read the files <Icon name="arrow" size={16} /></a>
               </div>
             )}
           </Card>
         </div>
 
-        <div className="phone-col">
-          <div className="phone" aria-label="Borrower's phone (mockup)">
+        <div className="phone-col" ref={phoneRef}>
+          <div className="phone" role="region" aria-label="Borrower's phone (mockup)" aria-live="polite">
             <div className="phone-notch" aria-hidden="true" />
             <div className="phone-status" aria-hidden="true"><span>10:2{stage === 'idle' ? '0' : '8'}</span><span>4G ▮▮▮</span></div>
             <div className="phone-screen">
@@ -180,6 +187,7 @@ export default function RequestDocs() {
           <p className="phone-caption">Borrower view (mockup). Consent is recorded per file in the audit log.</p>
         </div>
       </div>
+      <StepNav path="/request" />
     </div>
   );
 }

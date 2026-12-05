@@ -1,4 +1,6 @@
 import { Icon, Logo } from '../components/ui.jsx';
+import { team } from '../data.js';
+import { go, useDemo } from '../store.jsx';
 
 const STEPS = [
   ['Read', 'Extract every transaction from bank, bKash and courier files, each with a page and row source link.'],
@@ -10,6 +12,7 @@ const STEPS = [
 ];
 
 export default function About() {
+  const { resetDemo } = useDemo();
   return (
     <div className="stack about">
       <section className="hero">
@@ -21,7 +24,7 @@ export default function About() {
             business’s bank statement, bKash statement and courier payouts in minutes, see what is real, and size a loan the borrower can repay.
           </p>
           <div className="btn-row">
-            <a className="btn btn-primary" href="#/">Start the demo <Icon name="arrow" size={16} /></a>
+            <button className="btn btn-primary" onClick={() => { resetDemo(); go('/request'); }}>Start guided demo <Icon name="arrow" size={16} /></button>
             <a className="btn btn-secondary on-dark" href="#/evidence">Jump to evidence</a>
           </div>
         </div>
@@ -73,10 +76,19 @@ export default function About() {
         </div>
       </section>
 
+      <section className="card">
+        <div className="card-body">
+          <h2 className="card-title">{team.name}</h2>
+          <ul className="about-list">
+            {team.members.map((m) => <li key={m}>{m}</li>)}
+          </ul>
+        </div>
+      </section>
+
       <div className="about-note">
         <Icon name="alert" size={16} />
         <span>
-          Static mockup for Aethermind 2026 Round 1. No backend or AI code yet; built Dec 11–20. All names, accounts and amounts are synthetic.
+          Static mockup for Aethermind 2026 Round 1. No backend or AI code yet; built Dec 11–20. All borrower and officer names, accounts and amounts are synthetic.
         </span>
       </div>
     </div>

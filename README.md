@@ -46,8 +46,23 @@ The mockup follows one synthetic file end to end:
   - At 20% stress: 1,50,000 × 0.8 × 0.33 × 0.35 = **Tk 13,860** safe instalment → max loan Tk 2,88,672 → rounded down to **Tk 2,80,000**.
   - Recommended **Tk 2,80,000 over 24 months: EMI Tk 13,443.61 (≈ Tk 13,444)**. Passes.
   - Requested Tk 5,00,000 over 24 months: EMI Tk 24,006.44 (≈ Tk 24,006). Fails in the weakest month.
+  - The recommendation stops passing above a 22.4% sales drop (1 − 13,443.61 / 17,325).
 
 All people, businesses, account numbers and amounts in this repo are invented.
+
+## How to demo (about 2 minutes)
+
+Best at 1440×900 or 1920×1080. Every file screen shows a 6-step progress bar at the top and **Back / Next** buttons at the bottom; the sidebar still lets you jump anywhere. Short green "What you're seeing" notes explain each screen; hide them with **Hints on/off** in the top bar (e.g. for the video).
+
+1. **Intro** (`/#/`): the whole case on one card. Click **Start guided demo**. This also resets the demo.
+2. **Request** (~20 s): click **Request documents** → tap the SMS link on the phone → press **আমি সম্মত (I agree)**. The four files arrive one by one. Click **Next**.
+3. **Intake** (~10 s): processing runs for about 4 seconds (**Skip animation** if short on time): 612 transactions, 3 flags. Click **Next**.
+4. **Evidence** (~30 s): the headline says *This statement was edited*. Click **Show the maths on the statement** and point at the balance check: **36,210 + 12,000 = 48,210 ≠ 98,210**. Click **Flag 2** (the statement scrolls to the round trip and the bKash page appears), then **Flag 3**. Optionally press **Ask borrower for original** on flag 1 (it shows up in the memo and audit log).
+5. **Cash flow** (~20 s): watch **Tk 4.9 lakh** strike through and count down to **Tk 2.1 lakh**; the waterfall shows what was removed and why.
+6. **Loan size** (~20 s): Tk 2,80,000 passes, Tk 5,00,000 fails. Drag the slider (or use arrow keys) to 23%: the recommendation flips to *Fails*; back to 22% it passes. **Back to 20% default** resets it.
+7. **Memo** (~20 s): click a number chip (e.g. **Tk 98,210**) to jump to its source row, come back, switch to **বাংলা**, then press **Replay**: five checks tick off and it ends with **0 differences**. Finish by recording an **Officer decision** and showing it in the audit log.
+
+To start over at any time: **Reset demo** in the sidebar.
 
 ## Screens and routes
 
@@ -55,14 +70,35 @@ Hash-based routing, so no server rewrites are needed.
 
 | # | Screen | Route |
 |---|--------|-------|
-| 1 | Officer queue (home) | `/#/` |
-| 2 | Request documents / borrower consent (Bangla) | `/#/request` |
-| 3 | File intake | `/#/intake` |
-| 4 | Evidence (statement page + flags) | `/#/evidence` (`?flag=1`, `2`, `3`) |
-| 5 | Cash flow (chart, income table, money flow) | `/#/cashflow` |
-| 6 | Loan sizing (stress slider) | `/#/sizing` |
-| 7 | Credit memo (English/Bangla, replay, audit log) | `/#/memo` |
+| – | Intro (home, demo start) | `/#/` |
+| – | Officer queue | `/#/queue` |
+| 1 | Request documents / borrower consent (Bangla) | `/#/request` |
+| 2 | File intake | `/#/intake` |
+| 3 | Evidence (statement page + flags) | `/#/evidence` (`?flag=1`, `2`, `3`) |
+| 4 | Cash flow (claimed → verified waterfall, monthly chart, table, money flow) | `/#/cashflow` |
+| 5 | Loan sizing (stress slider) | `/#/sizing` |
+| 6 | Credit memo (English/Bangla, replay, audit log) | `/#/memo` |
 | – | About | `/#/about` |
+
+## Changes (prototype polish pass)
+
+- **Intro page:** a first screen that tells the case at a glance before the demo starts.
+- **Guided demo:** "Start guided demo" on the intro, queue, sidebar and About page; a persistent 6-step progress bar (Request → Intake → Evidence → Cash flow → Loan size → Memo); Back/Next on every step; dismissible "What you're seeing" hints with an on/off toggle; a global **Reset demo**.
+- **One idea per screen:** each step opens with a plain-English headline of what it proves. Secondary detail (file tables, monthly chart, money-flow diagram, sizing assumptions, round-trip list) moved into expandable sections. Jargon (round-tripping, bKash, COD, MFI, EMI, net cash flow) has hover/focus tooltips.
+- **Evidence:** picking a flag smoothly scrolls to and flashes the exact rows, and keeps your place (previously every flag click jumped to the top of the page). Flag 1 shows the balance check as an equation: 36,210 + 12,000 = 48,210 ≠ 98,210. Flags are real buttons (no nested interactive controls), and only flag 1 offers "Ask borrower for original".
+- **Cash flow:** animated claimed → verified hero (Tk 4.9 → 2.1 lakh) and a step-down waterfall of what was removed and why, each flagged step linking to its evidence.
+- **Loan sizing:** pass/fail zones under the slider with the ~22.4% break point marked in words; verdicts say how far under/over the safe limit; a reset-to-20% button.
+- **Memo:** Replay ticks through five checks and ends with a large "0 differences"; the requested-amount chip now links to loan sizing.
+- **Officer decision:** approve, approve a different amount (with a live instalment check), hold or decline; kept in the browser and written to the audit log.
+- **Conditional recommendation:** loan sizing and the memo say next to the recommendation that an original bank statement is needed while flag 1 is unexplained.
+- **Empty state:** the 0-flag sample file in the queue opens a short "No flags" panel.
+- **Intake:** ~4-second simulated processing with a progress bar, counting transactions and a Skip button; it plays once per demo run, then a "3 things need attention" summary links straight to each flag.
+- **Design system:** one token set (colour, spacing, radius, type scale, motion) in `src/styles.css`; brand colours aligned to the deck (teal `#0E6E62`, mint `#8FD8C6`, amber `#E3A019` with dark text); consistent buttons, cards, badges and tables.
+- **Motion:** under-300 ms screen and state transitions; all motion is switched off under `prefers-reduced-motion`.
+- **Responsive:** tuned for 1440×900 and 1920×1080, usable at 1280; on phones the sidebar becomes a menu, the stepper compacts, flags come before the statement, and the borrower consent screen fills the screen like a real phone flow.
+- **Accessibility:** muted text darkened to ≥ 4.5:1; visible focus rings (teal on light, mint on dark); `aria-label`s on icon buttons; screen-reader text for flagged rows, step state and animated numbers; flags always carry an icon and words, never colour alone.
+- **Fixes:** in the intake sample table, courier sales rows (34, 42) linked to the balance-break flag; they are now plain source references.
+- No new dependencies.
 
 ## Planned architecture (build phase, Dec 11–20)
 
@@ -119,8 +155,10 @@ npm run preview  # serve the production build
 
 ## Team
 
-- [Member 1]
-- [Member 2]
+**Team SpongeBob SquarePants**
+
+- Iftakhar Majumder (team leader)
+- Azmain Elahi
 
 ## AI tools used
 
@@ -137,4 +175,4 @@ All AI outputs are decision support. The credit officer makes the final decision
 
 ## License
 
-[MIT](LICENSE) © 2026 [Team name]
+[MIT](LICENSE) © 2026 Team SpongeBob SquarePants
