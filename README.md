@@ -87,6 +87,7 @@ Hash-based routing, so no server rewrites are needed.
 - **Cash flow:** animated claimed → verified hero (Tk 4.9 → 2.1 lakh) and a step-down waterfall of what was removed and why, each flagged step linking to its evidence.
 - **Loan sizing:** pass/fail zones under the slider with the ~22.4% break point marked in words; verdicts say how far under/over the safe limit; a reset-to-20% button.
 - **Memo:** Replay ticks through five checks and ends with a large "0 differences"; the requested-amount chip now links to loan sizing.
+- **Empty state:** the 0-flag sample file in the queue opens a short "No flags" panel.
 - **Intake:** ~4-second simulated processing with a progress bar, counting transactions and a Skip button; it plays once per demo run, then a "3 things need attention" summary links straight to each flag.
 - **Design system:** one token set (colour, spacing, radius, type scale, motion) in `src/styles.css`; brand colours aligned to the deck (teal `#0E6E62`, mint `#8FD8C6`, amber `#E3A019` with dark text); consistent buttons, cards, badges and tables.
 - **Motion:** under-300 ms screen and state transitions; all motion is switched off under `prefers-reduced-motion`.

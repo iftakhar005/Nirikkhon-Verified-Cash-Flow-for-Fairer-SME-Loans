@@ -1,3 +1,4 @@
+import { Fragment, useState } from 'react';
 import { borrower, demoSteps, kpis, queue } from '../data.js';
 import { tk } from '../format.js';
 import { Badge, Card, Icon, StatusBadge } from '../components/ui.jsx';
@@ -12,6 +13,7 @@ function FlagCell({ f }) {
 
 export default function Queue() {
   const { resetDemo } = useDemo();
+  const [openClean, setOpenClean] = useState(null);
   const start = () => {
     resetDemo();
     go('/request');
@@ -84,8 +86,8 @@ export default function Queue() {
             </thead>
             <tbody>
               {queue.map((f) => (
+                <Fragment key={f.id}>
                 <tr
-                  key={f.id}
                   className={f.isDemo ? 'row-demo clickable' : ''}
                   onClick={f.isDemo ? () => go('/request') : undefined}
                 >
@@ -93,7 +95,7 @@ export default function Queue() {
                     <div className="cell-strong">{f.business}</div>
                     <div className="cell-sub">{f.owner} · {f.sector}</div>
                   </td>
-                  <td className="mono">{f.id}</td>
+                  <td className="mono nowrap">{f.id}</td>
                   <td className="num">{tk(f.requested)}</td>
                   <td>{f.received}</td>
                   <td>
@@ -105,11 +107,30 @@ export default function Queue() {
                       <a className="btn btn-primary btn-sm" href="#/request" onClick={(e) => e.stopPropagation()}>
                         Open file <Icon name="arrow" size={14} />
                       </a>
+                    ) : f.flags === 0 ? (
+                      <button className="btn btn-secondary btn-sm" aria-expanded={openClean === f.id} onClick={() => setOpenClean(openClean === f.id ? null : f.id)}>
+                        {openClean === f.id ? 'Hide checks' : 'View checks'}
+                      </button>
                     ) : (
-                      <span className="muted small" title="Only Rina's file is clickable in this demo">Sample row</span>
+                      <span className="muted small" title="Only Rina's file is walked through in this demo">Sample row</span>
                     )}
                   </td>
                 </tr>
+                {openClean === f.id && (
+                  <tr className="row-empty reveal">
+                    <td colSpan={7}>
+                      <div className="empty-state">
+                        <Icon name="check" size={18} />
+                        <span>
+                          <strong>No flags on {f.business}.</strong>
+                          Nothing needs explaining: no balance breaks, round trips or loan inflows were raised. The officer still reviews the file and makes the decision.
+                          This is a sample row; the full walk-through uses Rina's file.
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               ))}
             </tbody>
           </table>
