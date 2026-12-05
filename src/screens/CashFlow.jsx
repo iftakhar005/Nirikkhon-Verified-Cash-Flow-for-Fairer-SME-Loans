@@ -1,9 +1,9 @@
 import { income, months, reconciliation } from '../data.js';
 import { groupBD, lakh, tk } from '../format.js';
-import { Badge, Card, FileStrip, Icon, NextLink } from '../components/ui.jsx';
+import { Badge, Card, CountUp, Disclosure, Icon, ScreenHead, StepNav, Term } from '../components/ui.jsx';
 
 const C_CLAIMED = '#7D8A9C';
-const C_VERIFIED = '#0B7468';
+const C_VERIFIED = '#0E6E62';
 
 function BarChart() {
   const W = 680;
@@ -77,7 +77,7 @@ function MoneyFlow() {
         exchanged the same Tk 1.2 lakh four times; this is round-tripping, not sales. An MFI paid a Tk 60,000 loan into the bank; it is excluded from income.
       </desc>
       <defs>
-        {[['teal', '#0B7468'], ['amber', '#9A6B00'], ['ink', '#12233D']].map(([k, c]) => (
+        {[['teal', '#0E6E62'], ['amber', '#8A5A00'], ['ink', '#12233D']].map(([k, c]) => (
           <marker key={k} id={`ah-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" fill={c} />
           </marker>
@@ -112,115 +112,179 @@ function MoneyFlow() {
   );
 }
 
+// Short labels and plain reasons for each step of the waterfall (same order as `reconciliation`).
+const STEP_INFO = [
+  { short: 'Everything that came in', why: 'Raw sum of every credit across bank, bKash and courier files, as presented.' },
+  { short: 'Round trips', why: 'The same Tk 1,20,000 sent to her own bKash and back, 4 times. Both legs looked like income each time.', flag: 2 },
+  { short: 'Own-account sweeps', why: 'Moving bKash sales into the bank. The sale was already counted when the customer paid on bKash.' },
+  { short: 'MFI loan', why: 'Borrowed money, not earned. Paid out in July (month 3).', flag: 3 },
+  { short: 'Edited balance', why: 'The Tk 50,000 jump on page 4, row 41 has no transaction behind it.', flag: 1 },
+  { short: 'Family transfers', why: 'Personal money from relatives, not business sales.' },
+  { short: 'Verified sales', why: 'Real business inflow over 6 months: customers paying through courier COD and bKash.' },
+];
+
+const L = (v) => (v / 100000).toFixed(1);
+
+function Waterfall() {
+  const max = reconciliation[0].amount;
+  let running = max;
+  const cols = reconciliation.map((r, i) => {
+    let hi;
+    let lo;
+    if (r.kind === 'start' || r.kind === 'end') {
+      hi = r.amount;
+      lo = 0;
+    } else {
+      hi = running;
+      lo = running + r.amount;
+      running = lo;
+    }
+    return { ...r, ...STEP_INFO[i], hi, lo, i };
+  });
+
+  return (
+    <div className="wf" role="list" aria-label="From claimed to verified income, 6-month totals">
+      {cols.map((c) => {
+        const top = (1 - c.hi / max) * 100;
+        const h = ((c.hi - c.lo) / max) * 100;
+        const tone = c.kind === 'start' ? 'start' : c.kind === 'end' ? 'end' : c.flag ? 'flag' : 'neutral';
+        const href = c.flag ? `#/evidence?flag=${c.flag}` : null;
+        const Tag = href ? 'a' : 'div';
+        return (
+          <div className="wf-col" role="listitem" key={c.label} style={{ '--d': `${c.i * 140}ms` }}>
+            <Tag className={`wf-hit ${href ? 'wf-link' : ''}`} {...(href ? { href, title: `Open flag ${c.flag} evidence` } : {})}>
+              <div className="wf-plot">
+                <div className={`wf-bar wf-${tone}`} style={{ top: `${top}%`, height: `${Math.max(h, 0.8)}%` }}>
+                  <span className="wf-val">
+                    {c.amount < 0 ? '−' : ''}{L(Math.abs(c.amount))}L
+                  </span>
+                </div>
+                {c.kind !== 'start' && c.kind !== 'end' && <div className="wf-conn" style={{ top: `${top}%` }} aria-hidden="true" />}
+              </div>
+              <div className="wf-lab">
+                {c.flag && <span className="wf-flag"><Icon name="flag" size={11} /> Flag {c.flag}</span>}
+                <span className="wf-short">{c.short}</span>
+                <span className="sr-only">: {c.amount < 0 ? 'minus ' : ''}{tk(Math.abs(c.amount))}. {c.why}</span>
+              </div>
+            </Tag>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function CashFlow() {
   return (
     <div className="stack">
-      <FileStrip />
+      <ScreenHead path="/cashflow" />
 
-      <div className="stat-row">
-        <div className="stat stat-muted"><span className="stat-l">Claimed (raw inflows)</span><span className="stat-v">Tk 4.9 lakh<small>/month</small></span></div>
-        <div className="stat stat-teal"><span className="stat-l"><Icon name="check" size={13} /> Verified business inflow</span><span className="stat-v">Tk 2.1 lakh<small>/month</small></span></div>
-        <div className="stat"><span className="stat-l">Best month</span><span className="stat-v">Tk 3.4 lakh</span><span className="stat-n">May 2026 (Eid-ul-Adha)</span></div>
-        <div className="stat"><span className="stat-l">Weakest month</span><span className="stat-v">Tk 1.5 lakh</span><span className="stat-n">June 2026 · used for sizing</span></div>
-        <div className="stat"><span className="stat-l">Courier payouts matched</span><span className="stat-v">94%</span><span className="stat-n">49 of 52 to bank/bKash deposits</span></div>
-      </div>
+      <section className="cf-hero" aria-label="Claimed versus verified monthly income">
+        <div className="cf-from">
+          <span className="cf-k">Looks like (raw inflows)</span>
+          <span className="cf-v cf-claimed">Tk 4.9 lakh<small>/month</small></span>
+        </div>
+        <span className="cf-arrow" aria-hidden="true"><Icon name="arrow" size={28} /></span>
+        <div className="cf-to">
+          <span className="cf-k"><Icon name="check" size={14} /> Verified business income</span>
+          <span className="cf-v cf-verified">
+            <span aria-hidden="true">Tk <CountUp from={4.9} to={2.1} duration={1500} delay={350} format={(v) => v.toFixed(1)} /> lakh<small>/month</small></span>
+            <span className="sr-only">Tk 2.1 lakh per month</span>
+          </span>
+        </div>
+        <div className="cf-side">
+          <div><span className="cf-sk">Best month</span><span className="cf-sv">Tk 3.4 lakh</span><span className="cf-sn">May 2026 (Eid)</span></div>
+          <div><span className="cf-sk">Weakest month</span><span className="cf-sv">Tk 1.5 lakh</span><span className="cf-sn">June 2026 · used for loan size</span></div>
+          <div><span className="cf-sk"><Term k="COD">Courier</Term> payouts matched</span><span className="cf-sv">94%</span><span className="cf-sn">49 of 52 found in bank/bKash</span></div>
+        </div>
+      </section>
 
-      <div className="grid-2">
-        <Card
-          title="Claimed vs verified, by month"
-          sub="Tk lakh per month. Verified removes round trips, own transfers, loans and the unsupported balance jump."
-          right={
-            <div className="legend">
-              <span><i style={{ background: C_CLAIMED }} /> Claimed</span>
-              <span><i style={{ background: C_VERIFIED }} /> Verified</span>
-            </div>
-          }
-        >
-          <BarChart />
-        </Card>
+      <Card
+        title="What was removed, and why"
+        sub="6-month totals in Tk lakh: 29.4 lakh came in, 12.6 lakh was real sales. That is Tk 4.9 lakh → Tk 2.1 lakh a month. Flagged steps link to their evidence."
+      >
+        <Waterfall />
+        <ol className="wf-why">
+          {reconciliation.map((r, i) => {
+            const info = STEP_INFO[i];
+            return (
+              <li key={r.label} className={`wfw-${r.kind}`}>
+                <span className="wfw-amt">{r.amount < 0 ? '− ' : ''}{tk(Math.abs(r.amount))}</span>
+                <span className="wfw-text">
+                  <strong>{info.short}.</strong> {info.why}
+                  {info.flag && (
+                    <> <a href={`#/evidence?flag=${info.flag}`} className="wfw-link">See flag {info.flag} <Icon name="arrow" size={12} /></a></>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </Card>
 
-        <Card title="From claimed to verified" sub="6-month totals. Click a line to see its evidence." pad={false}>
-          <table className="table recon">
+      <Disclosure
+        title="By month: claimed vs verified"
+        sub="June is the weakest month (Tk 1.5 lakh). The loan is sized on it."
+        defaultOpen={false}
+      >
+        <div className="legend legend-left">
+          <span><i style={{ background: C_CLAIMED }} /> Claimed (grey)</span>
+          <span><i style={{ background: C_VERIFIED }} /> Verified (green)</span>
+        </div>
+        <BarChart />
+      </Disclosure>
+
+      <Disclosure title="Monthly income table" sub="Statement period 1 May – 31 Oct 2026" pad={false}>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col" className="num">Claimed inflow</th>
+                <th scope="col" className="num">Verified business inflow</th>
+                <th scope="col" className="num">Verified share</th>
+                <th scope="col">Courier payouts matched</th>
+                <th scope="col">Note</th>
+              </tr>
+            </thead>
             <tbody>
-              {reconciliation.map((r) => (
-                <tr key={r.label} className={`recon-${r.kind === 'flag' ? 'row-flag' : r.kind}`}>
+              {months.map((d) => (
+                <tr key={d.m} className={d.verified === income.weakest ? 'row-weak' : ''}>
+                  <td className="cell-strong">{d.full}</td>
+                  <td className="num">{tk(d.claimed)}</td>
+                  <td className="num cell-strong">{tk(d.verified)}</td>
+                  <td className="num">{Math.round((d.verified / d.claimed) * 100)}%</td>
+                  <td>{d.courier}</td>
                   <td>
-                    <a href={`#${r.link}`} className="recon-link">
-                      {r.kind === 'flag' && <span className="recon-flag"><Icon name="flag" size={12} /> Flag</span>}
-                      {r.label}
-                    </a>
+                    {d.verified === income.weakest ? (
+                      <Badge tone="amber" icon="alert">Weakest month · used for sizing</Badge>
+                    ) : d.verified === income.best ? (
+                      <Badge tone="teal" icon="check">Best month (Eid-ul-Adha)</Badge>
+                    ) : (
+                      <span className="muted">{d.note}</span>
+                    )}
                   </td>
-                  <td className="num nowrap">{r.amount < 0 ? '− ' : ''}{tk(Math.abs(r.amount))}</td>
                 </tr>
               ))}
-              <tr className="recon-note">
-                <td colSpan={2}>
-                  Monthly average: {tk(income.claimedTotal / 6)} claimed → <strong>{tk(income.verifiedTotal / 6)} verified</strong>
-                </td>
+              <tr className="row-total">
+                <td>6-month average</td>
+                <td className="num">{tk(income.claimedAvg)}</td>
+                <td className="num">{tk(income.verifiedAvg)}</td>
+                <td className="num">{Math.round((income.verifiedAvg / income.claimedAvg) * 100)}%</td>
+                <td>{income.courierMatched} of {income.courierTotal} ({income.courierMatchPct}%)</td>
+                <td />
               </tr>
             </tbody>
           </table>
-        </Card>
-      </div>
+        </div>
+      </Disclosure>
 
-      <Card title="Monthly income table" sub="Statement period 1 May – 31 Oct 2026" pad={false}>
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Month</th>
-              <th className="num">Claimed inflow</th>
-              <th className="num">Verified business inflow</th>
-              <th className="num">Verified share</th>
-              <th>Courier payouts matched</th>
-              <th>Note</th>
-            </tr>
-          </thead>
-          <tbody>
-            {months.map((d) => (
-              <tr key={d.m} className={d.verified === income.weakest ? 'row-weak' : ''}>
-                <td className="cell-strong">{d.full}</td>
-                <td className="num">{tk(d.claimed)}</td>
-                <td className="num cell-strong">{tk(d.verified)}</td>
-                <td className="num">{Math.round((d.verified / d.claimed) * 100)}%</td>
-                <td>{d.courier}</td>
-                <td>
-                  {d.verified === income.weakest ? (
-                    <Badge tone="amber" icon="alert">Weakest month · used for sizing</Badge>
-                  ) : d.verified === income.best ? (
-                    <Badge tone="teal" icon="check">Best month (Eid-ul-Adha)</Badge>
-                  ) : (
-                    <span className="muted">{d.note}</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-            <tr className="row-total">
-              <td>6-month average</td>
-              <td className="num">{tk(income.claimedAvg)}</td>
-              <td className="num">{tk(income.verifiedAvg)}</td>
-              <td className="num">{Math.round((income.verifiedAvg / income.claimedAvg) * 100)}%</td>
-              <td>{income.courierMatched} of {income.courierTotal} ({income.courierMatchPct}%)</td>
-              <td />
-            </tr>
-          </tbody>
-        </table>
-      </Card>
-
-      <Card
-        title="Where the money really came from"
-        sub="Green paths are sales. Amber paths are not income and are excluded or counted once."
-        right={
-          <div className="legend">
-            <span><i style={{ background: '#0B7468' }} /> Sales (counted)</span>
-            <span><i style={{ background: '#E0A526' }} /> Not income (flagged)</span>
-          </div>
-        }
-      >
+      <Disclosure title="Where the money really came from" sub="Green paths are sales. Dashed amber paths are not income and are excluded or counted once.">
         <MoneyFlow />
-      </Card>
+      </Disclosure>
 
       <p className="footnote">Synthetic demo data. Total verified inflow over 6 months: Tk {groupBD(income.verifiedTotal)}.</p>
-      <NextLink to="/sizing">Size a safe loan</NextLink>
+      <StepNav path="/cashflow" nextLabel="Next: size a safe loan" />
     </div>
   );
 }
