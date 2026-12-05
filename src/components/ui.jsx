@@ -262,17 +262,3 @@ export function Pipeline({ done = 6, active = -1 }) {
     </ol>
   );
 }
-
-// Temporary: still used by screens that have not moved to ScreenHead/StepNav yet.
-export function FileStrip() {
-  return <FileLine />;
-}
-
-export function NextLink({ to, children }) {
-  return (
-    <div className="step-nav">
-      <span />
-      <a className="btn btn-primary" href={`#${to}`}>{children} <Icon name="arrow" size={16} /></a>
-    </div>
-  );
-}
