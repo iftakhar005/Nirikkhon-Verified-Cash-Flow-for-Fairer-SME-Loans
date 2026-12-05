@@ -254,3 +254,66 @@ export const baseAudit = [
   { t: '02 Dec 2026, 10:47', who: 'Tanvir Hasan', what: 'Kept stress scenario at 20% sales drop. Reason: saree demand falls sharply after Eid.', override: true },
   { t: '02 Dec 2026, 10:52', who: 'System', what: 'Credit memo draft v1 generated. Every number linked to its source line.' },
 ];
+
+// Stress level above which the recommended Tk 2,80,000 stops passing (≈ 22.4%).
+export const STRESS_BREAKPOINT =
+  1 - EMI_RECOMMENDED / (sizing.weakestInflow * sizing.netMargin * sizing.dsrCap);
+
+// ----- Guided demo ---------------------------------------------------------
+// One plain-English headline per screen: what that screen proves.
+export const demoSteps = [
+  {
+    path: '/request',
+    label: 'Request',
+    title: 'Request documents',
+    headline: 'Rina shares her files from her phone, with consent in Bangla.',
+    hint: 'Click “Request documents”, then tap the SMS link on the phone and press “আমি সম্মত (I agree)”. The four files arrive one by one.',
+  },
+  {
+    path: '/intake',
+    label: 'Intake',
+    title: 'File intake',
+    headline: '612 transactions read in seconds, each linked to its page and row.',
+    hint: 'Nirikkhon reads the bank, bKash and courier files and keeps a source link for every row. Three things need the officer’s attention.',
+  },
+  {
+    path: '/evidence',
+    label: 'Evidence',
+    title: 'Evidence',
+    headline: 'This statement was edited, and two more things inflate income.',
+    hint: 'Pick a flag. The exact rows light up on the statement, with the maths shown. Flag 1 is the big one: Tk 50,000 appears out of nowhere.',
+  },
+  {
+    path: '/cashflow',
+    label: 'Cash flow',
+    title: 'Cash flow',
+    headline: 'Real income is Tk 2.1 lakh a month, not Tk 4.9 lakh.',
+    hint: 'Each step down removes money that is not sales: the same money going in circles, a loan, the edited balance. Click a step to see its evidence.',
+  },
+  {
+    path: '/sizing',
+    label: 'Loan size',
+    title: 'Loan sizing',
+    headline: 'Tk 2,80,000 is safe to lend. Tk 5,00,000 is not.',
+    hint: 'Drag the slider to test a worse sales drop. The recommendation holds up to about a 22.4% drop; the request fails even with no drop at all.',
+  },
+  {
+    path: '/memo',
+    label: 'Memo',
+    title: 'Credit memo',
+    headline: 'A draft memo where every number links to its proof.',
+    hint: 'Click any number chip to jump to its source. Press “Replay” to re-run everything from the raw files: same result, 0 differences.',
+  },
+];
+
+// Plain-language explanations for words a judge may not know.
+export const glossary = {
+  'round-tripping': 'Moving the same money out of an account and back again (here: bank → own bKash → bank) so it looks like extra sales.',
+  bKash: 'Bangladesh’s largest mobile wallet. Many small sellers are paid by customers through bKash.',
+  COD: 'Cash on delivery. The courier collects cash from the buyer and pays it to the seller later, as a “payout”.',
+  MFI: 'Microfinance institution: a lender of small loans. Money from an MFI is borrowed, not earned.',
+  EMI: 'Equated monthly instalment: the fixed amount the borrower repays every month.',
+  'f-commerce': 'Selling through Facebook pages and groups, very common for small businesses in Bangladesh.',
+  stress: 'A “what if” test: how much the loan can be if sales fall by this much in the weakest month.',
+  'net cash flow': 'Money left each month after buying stock, courier fees, ads and existing loan instalments. Assumed to be 33% of verified inflow.',
+};

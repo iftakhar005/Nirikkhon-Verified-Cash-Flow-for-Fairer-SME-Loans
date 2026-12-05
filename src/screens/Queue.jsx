@@ -1,7 +1,7 @@
-import { queue, kpis } from '../data.js';
+import { borrower, demoSteps, kpis, queue } from '../data.js';
 import { tk } from '../format.js';
 import { Badge, Card, Icon, StatusBadge } from '../components/ui.jsx';
-import { go } from '../store.jsx';
+import { go, useDemo } from '../store.jsx';
 
 function FlagCell({ f }) {
   if (f.flags === null) return <span className="muted">Not yet checked</span>;
@@ -11,8 +11,34 @@ function FlagCell({ f }) {
 }
 
 export default function Queue() {
+  const { resetDemo } = useDemo();
+  const start = () => {
+    resetDemo();
+    go('/request');
+  };
+
   return (
     <div className="stack">
+      <section className="start-banner" aria-labelledby="start-t">
+        <div className="sb-text">
+          <div className="sb-kicker">Guided demo · about 2 minutes</div>
+          <h2 id="start-t" className="sb-title">Follow one loan file from request to credit memo.</h2>
+          <p className="sb-lead">
+            {borrower.name} sells sarees on Facebook and asks for <strong>{tk(borrower.requested)}</strong>. Her statements suggest
+            Tk 4.9 lakh a month. Nirikkhon checks every transaction, finds what is real, and suggests a loan she can repay.
+            The officer makes the final decision.
+          </p>
+          <ol className="sb-steps" aria-label="Demo steps">
+            {demoSteps.map((s, i) => (
+              <li key={s.path}><span aria-hidden="true">{i + 1}</span>{s.label}</li>
+            ))}
+          </ol>
+        </div>
+        <button className="btn btn-amber btn-lg" onClick={start}>
+          <Icon name="play" size={16} /> Start guided demo
+        </button>
+      </section>
+
       <div className="kpi-row">
         <div className="kpi">
           <div className="kpi-label">Files this month</div>
@@ -40,53 +66,54 @@ export default function Queue() {
 
       <Card
         title="Loan files"
-        sub="SME working-capital applications assigned to you. Click a file to open it."
-        right={<a className="btn btn-secondary" href="#/request"><Icon name="send" size={15} /> New document request</a>}
+        sub="SME working-capital applications assigned to you. Rina's file is the live demo; the others are sample rows."
         pad={false}
       >
-        <table className="table queue-table">
-          <thead>
-            <tr>
-              <th>Business</th>
-              <th>File</th>
-              <th className="num">Requested</th>
-              <th>Received</th>
-              <th>Status</th>
-              <th>Checks</th>
-              <th aria-label="Open" />
-            </tr>
-          </thead>
-          <tbody>
-            {queue.map((f) => (
-              <tr
-                key={f.id}
-                className={f.isDemo ? 'row-demo clickable' : ''}
-                onClick={f.isDemo ? () => go('/evidence') : undefined}
-              >
-                <td>
-                  <div className="cell-strong">{f.business}</div>
-                  <div className="cell-sub">{f.owner} · {f.sector}</div>
-                </td>
-                <td className="mono">{f.id}</td>
-                <td className="num">{tk(f.requested)}</td>
-                <td>{f.received}</td>
-                <td>
-                  {f.isDemo ? <Badge tone="amber" icon="alert">3 flags · Needs review</Badge> : <StatusBadge status={f.status} />}
-                </td>
-                <td><FlagCell f={f} /></td>
-                <td className="num">
-                  {f.isDemo ? (
-                    <a className="btn btn-primary btn-sm" href="#/evidence" onClick={(e) => e.stopPropagation()}>
-                      Open file <Icon name="arrow" size={14} />
-                    </a>
-                  ) : (
-                    <span className="muted small">Sample file</span>
-                  )}
-                </td>
+        <div className="table-wrap">
+          <table className="table queue-table">
+            <thead>
+              <tr>
+                <th scope="col">Business</th>
+                <th scope="col">File</th>
+                <th scope="col" className="num">Requested</th>
+                <th scope="col">Received</th>
+                <th scope="col">Status</th>
+                <th scope="col">Checks</th>
+                <th scope="col"><span className="sr-only">Open</span></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {queue.map((f) => (
+                <tr
+                  key={f.id}
+                  className={f.isDemo ? 'row-demo clickable' : ''}
+                  onClick={f.isDemo ? () => go('/request') : undefined}
+                >
+                  <td>
+                    <div className="cell-strong">{f.business}</div>
+                    <div className="cell-sub">{f.owner} · {f.sector}</div>
+                  </td>
+                  <td className="mono">{f.id}</td>
+                  <td className="num">{tk(f.requested)}</td>
+                  <td>{f.received}</td>
+                  <td>
+                    {f.isDemo ? <Badge tone="amber" icon="alert">Needs review</Badge> : <StatusBadge status={f.status} />}
+                  </td>
+                  <td><FlagCell f={f} /></td>
+                  <td className="num">
+                    {f.isDemo ? (
+                      <a className="btn btn-primary btn-sm" href="#/request" onClick={(e) => e.stopPropagation()}>
+                        Open file <Icon name="arrow" size={14} />
+                      </a>
+                    ) : (
+                      <span className="muted small" title="Only Rina's file is clickable in this demo">Sample row</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Card>
 
       <p className="footnote">

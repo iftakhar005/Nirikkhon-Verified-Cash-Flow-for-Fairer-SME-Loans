@@ -1,4 +1,5 @@
 import { Icon, Logo } from '../components/ui.jsx';
+import { go, useDemo } from '../store.jsx';
 
 const STEPS = [
   ['Read', 'Extract every transaction from bank, bKash and courier files, each with a page and row source link.'],
@@ -10,6 +11,7 @@ const STEPS = [
 ];
 
 export default function About() {
+  const { resetDemo } = useDemo();
   return (
     <div className="stack about">
       <section className="hero">
@@ -21,7 +23,7 @@ export default function About() {
             business’s bank statement, bKash statement and courier payouts in minutes, see what is real, and size a loan the borrower can repay.
           </p>
           <div className="btn-row">
-            <a className="btn btn-primary" href="#/">Start the demo <Icon name="arrow" size={16} /></a>
+            <button className="btn btn-primary" onClick={() => { resetDemo(); go('/request'); }}>Start guided demo <Icon name="arrow" size={16} /></button>
             <a className="btn btn-secondary on-dark" href="#/evidence">Jump to evidence</a>
           </div>
         </div>
