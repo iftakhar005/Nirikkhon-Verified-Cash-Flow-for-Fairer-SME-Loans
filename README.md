@@ -54,7 +54,7 @@ All people, businesses, account numbers and amounts in this repo are invented.
 
 Best at 1440×900 or 1920×1080. Every file screen shows a 6-step progress bar at the top and **Back / Next** buttons at the bottom; the sidebar still lets you jump anywhere. Short green "What you're seeing" notes explain each screen; hide them with **Hints on/off** in the top bar (e.g. for the video).
 
-1. **Queue** (`/#/`): click **Start guided demo**. This also resets the demo.
+1. **Intro** (`/#/`): the whole case on one card. Click **Start guided demo**. This also resets the demo.
 2. **Request** (~20 s): click **Request documents** → tap the SMS link on the phone → press **আমি সম্মত (I agree)**. The four files arrive one by one. Click **Next**.
 3. **Intake** (~10 s): processing runs for about 4 seconds (**Skip animation** if short on time): 612 transactions, 3 flags. Click **Next**.
 4. **Evidence** (~30 s): the headline says *This statement was edited*. Click **Show the maths on the statement** and point at the balance check: **36,210 + 12,000 = 48,210 ≠ 98,210**. Click **Flag 2** (the statement scrolls to the round trip and the bKash page appears), then **Flag 3**. Optionally press **Ask borrower for original** on flag 1 (it shows up in the memo and audit log).
@@ -70,7 +70,8 @@ Hash-based routing, so no server rewrites are needed.
 
 | # | Screen | Route |
 |---|--------|-------|
-| – | Officer queue (home, demo start) | `/#/` |
+| – | Intro (home, demo start) | `/#/` |
+| – | Officer queue | `/#/queue` |
 | 1 | Request documents / borrower consent (Bangla) | `/#/request` |
 | 2 | File intake | `/#/intake` |
 | 3 | Evidence (statement page + flags) | `/#/evidence` (`?flag=1`, `2`, `3`) |
@@ -81,7 +82,8 @@ Hash-based routing, so no server rewrites are needed.
 
 ## Changes (prototype polish pass)
 
-- **Guided demo:** "Start guided demo" on the queue, sidebar and About page; a persistent 6-step progress bar (Request → Intake → Evidence → Cash flow → Loan size → Memo); Back/Next on every step; dismissible "What you're seeing" hints with an on/off toggle; a global **Reset demo**.
+- **Intro page:** a first screen that tells the case at a glance before the demo starts.
+- **Guided demo:** "Start guided demo" on the intro, queue, sidebar and About page; a persistent 6-step progress bar (Request → Intake → Evidence → Cash flow → Loan size → Memo); Back/Next on every step; dismissible "What you're seeing" hints with an on/off toggle; a global **Reset demo**.
 - **One idea per screen:** each step opens with a plain-English headline of what it proves. Secondary detail (file tables, monthly chart, money-flow diagram, sizing assumptions, round-trip list) moved into expandable sections. Jargon (round-tripping, bKash, COD, MFI, EMI, net cash flow) has hover/focus tooltips.
 - **Evidence:** picking a flag smoothly scrolls to and flashes the exact rows, and keeps your place (previously every flag click jumped to the top of the page). Flag 1 shows the balance check as an equation: 36,210 + 12,000 = 48,210 ≠ 98,210. Flags are real buttons (no nested interactive controls), and only flag 1 offers "Ask borrower for original".
 - **Cash flow:** animated claimed → verified hero (Tk 4.9 → 2.1 lakh) and a step-down waterfall of what was removed and why, each flagged step linking to its evidence.

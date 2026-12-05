@@ -226,7 +226,7 @@ export function StepNav({ path, nextLabel }) {
   const next = i < demoSteps.length - 1 ? demoSteps[i + 1] : null;
   return (
     <nav className="step-nav" aria-label="Previous and next step">
-      <a className="btn btn-secondary" href={prev ? `#${prev.path}` : '#/'}>
+      <a className="btn btn-secondary" href={prev ? `#${prev.path}` : '#/queue'}>
         <Icon name="back" size={16} /> {prev ? `Back: ${prev.label}` : 'Back to queue'}
       </a>
       <span className="sn-pos" aria-hidden="true">{i + 1} / {demoSteps.length}</span>
@@ -235,7 +235,7 @@ export function StepNav({ path, nextLabel }) {
           {nextLabel || `Next: ${next.label}`} <Icon name="arrow" size={16} />
         </a>
       ) : (
-        <a className="btn btn-primary" href="#/">
+        <a className="btn btn-primary" href="#/queue">
           Finish: back to queue <Icon name="arrow" size={16} />
         </a>
       )}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { go, useDemo, useHashRoute } from './store.jsx';
 import { borrower, demoSteps, officer } from './data.js';
 import { FileLine, Icon, Logo, Stepper } from './components/ui.jsx';
+import Intro from './screens/Intro.jsx';
 import Queue from './screens/Queue.jsx';
 import RequestDocs from './screens/RequestDocs.jsx';
 import Intake from './screens/Intake.jsx';
@@ -12,7 +13,8 @@ import Memo from './screens/Memo.jsx';
 import About from './screens/About.jsx';
 
 const SCREENS = {
-  '/': Queue,
+  '/': Intro,
+  '/queue': Queue,
   '/request': RequestDocs,
   '/intake': Intake,
   '/evidence': Evidence,
@@ -28,7 +30,8 @@ export default function App() {
   const Screen = SCREENS[path];
   const step = demoSteps.find((s) => s.path === path);
   const isAbout = path === '/about';
-  const title = step ? step.title : isAbout ? 'About Nirikkhon' : 'Officer queue';
+  const isIntro = path === '/';
+  const title = step ? step.title : isAbout ? 'About Nirikkhon' : isIntro ? 'Verified cash flow for fairer SME loans' : 'Officer queue';
   const { hintsOn, setHintsOn, resetDemo, resetCount } = useDemo();
   const [navOpen, setNavOpen] = useState(false);
 
@@ -42,12 +45,15 @@ export default function App() {
     go('/request');
   };
 
+  // The introduction is a full page of its own, without the officer workspace around it.
+  if (isIntro) return <Intro />;
+
   return (
     <div className="shell">
       <a className="skip" href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <aside className={`sidebar ${navOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
         <div className="sidebar-top">
-          <a href="#/" className="brand" aria-label="Nirikkhon, officer queue">
+          <a href="#/" className="brand" aria-label="Nirikkhon, introduction">
             <Logo />
             <span>
               <span className="brand-name">Nirikkhon</span>
@@ -66,7 +72,10 @@ export default function App() {
 
           <nav className="nav">
             <div className="nav-group">Workspace</div>
-            <a href="#/" className={`nav-item ${path === '/' ? 'active' : ''}`} aria-current={path === '/' ? 'page' : undefined}>
+            <a href="#/" className="nav-item">
+              <span className="nav-n" aria-hidden="true"><Icon name="play" size={12} /></span>Introduction
+            </a>
+            <a href="#/queue" className={`nav-item ${path === '/queue' ? 'active' : ''}`} aria-current={path === '/queue' ? 'page' : undefined}>
               <span className="nav-n" aria-hidden="true"><Icon name="list" size={13} /></span>Officer queue
             </a>
             <div className="nav-group">
