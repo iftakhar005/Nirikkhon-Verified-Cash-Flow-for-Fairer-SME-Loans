@@ -989,3 +989,31 @@ input[type='range'] { width: 100%; accent-color: var(--teal); height: 28px; curs
   .cbar-top strong.teal { font-size: 20px; }
   .case-result { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
+
+/* ---------- Officer decision and the condition on the recommendation ---------- */
+.opt-on { font-weight: 700; color: var(--teal-ink); }
+.decision-rec { margin-top: 8px; font-size: 13px; color: var(--ink); }
+.dec { display: grid; gap: 12px; }
+.dec fieldset { border: none; margin: 0; padding: 0; display: grid; gap: 7px; min-width: 0; }
+.dec-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--ink); font-size: 13.5px; transition: border-color var(--dur), background var(--dur); }
+.dec-opt:hover { border-color: var(--ink); }
+.dec-opt.on { border-color: var(--teal); background: var(--teal-soft); }
+.dec-opt input { accent-color: var(--teal); margin: 3px 0 0; }
+.dec-opt small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+.dec-opt.on small { color: var(--teal-ink); }
+.dec-field { display: grid; gap: 5px; animation: fade 200ms var(--ease) both; }
+.dec-field label { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.dec-field input, .dec-field textarea { width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid #cfd5de; resize: vertical; }
+.dec-check { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; font-weight: 600; }
+.dec-check svg { flex: 0 0 auto; margin-top: 2px; }
+.dec-check.ok { color: var(--teal-ink); }
+.dec-check.warn { color: var(--amber-ink); }
+.dec-done { display: grid; gap: 5px; padding: 14px; border-radius: 10px; background: var(--teal-soft); border: 1px solid var(--teal-line); color: var(--teal-ink); margin-bottom: 8px; animation: enter 260ms var(--ease) both; }
+.dec-done strong { color: var(--ink); font-size: 15px; }
+.dec-done-k { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12.5px; }
+.condition { display: grid; gap: 2px; margin-top: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid; font-size: 13px; line-height: 1.55; }
+.condition strong { display: flex; align-items: center; gap: 6px; }
+.condition-pending { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber-ink); }
+.condition-explained { background: var(--teal-soft); border-color: var(--teal-line); color: var(--teal-ink); }
+.stack > .condition { margin-top: 0; }
+.condition[lang="bn"] { font-family: var(--font-bn); font-size: 14px; }

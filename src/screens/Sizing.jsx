@@ -2,6 +2,7 @@ import { EMI_RECOMMENDED, EMI_REQUESTED, STRESS_BREAKPOINT, sizeAt, sizing } fro
 import { groupBD, tk } from '../format.js';
 import { Badge, Card, Disclosure, Icon, ScreenHead, StepNav, Term } from '../components/ui.jsx';
 import { useDemo } from '../store.jsx';
+import Condition from '../components/Condition.jsx';
 
 const fmt2 = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const SLIDER_MAX = 40;
@@ -133,6 +134,7 @@ export default function Sizing() {
               </p>
             </div>
           </div>
+          <Condition />
 
           <Card title="Instalment vs safe limit" sub={`Weakest month, ${pct}% sales drop`}>
             <EmiBar label="Requested Tk 5,00,000" value={EMI_REQUESTED} limit={s.safeEmi} max={maxBar} />

@@ -43,7 +43,9 @@ export default function Queue() {
 
       <div className="kpi-row">
         <div className="kpi">
-          <div className="kpi-label">Files this month</div>
+          <div className="kpi-label">
+            Files this month <Badge tone="info">Sample</Badge>
+          </div>
           <div className="kpi-value">{kpis.filesThisMonth}</div>
           <div className="kpi-note">Mirpur Branch · SME desk</div>
         </div>
@@ -55,7 +57,9 @@ export default function Queue() {
           <div className="kpi-note">was {kpis.avgReviewWas} of manual checking per file</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">Flags caught</div>
+          <div className="kpi-label">
+            Flags caught <Badge tone="info">Sample</Badge>
+          </div>
           <div className="kpi-value">{kpis.flagsCaught}</div>
           <div className="kpi-note">edited statements, round trips, hidden loans</div>
         </div>

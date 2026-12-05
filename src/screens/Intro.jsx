@@ -1,4 +1,4 @@
-import { AT_DEFAULT, EMI_RECOMMENDED, TOTAL_TX, borrower, flags, income, sizing } from '../data.js';
+import { AT_DEFAULT, EMI_RECOMMENDED, TOTAL_TX, borrower, flags, income, sizing, team } from '../data.js';
 import { groupBD, lakh, tk } from '../format.js';
 import { Icon, Logo } from '../components/ui.jsx';
 import { go, useDemo } from '../store.jsx';
@@ -110,7 +110,7 @@ export default function Intro() {
                 <span>Safe to lend</span>
                 <strong>{tk(sizing.recommended)}</strong>
               </div>
-              <p>{tk(EMI_RECOMMENDED)} a month, within the safe limit of {tk(AT_DEFAULT.safeEmi)}. The officer makes the final decision.</p>
+              <p>{tk(EMI_RECOMMENDED)} a month, within the safe limit of {tk(AT_DEFAULT.safeEmi)}. Conditional on an original bank statement. The officer makes the final decision.</p>
             </div>
           </div>
         </section>
@@ -129,7 +129,7 @@ export default function Intro() {
         <footer className="intro-foot">
           <span><Icon name="alert" size={14} /> Decision support only. The credit officer makes the final decision.</span>
           <span className="intro-foot-r">
-            <Logo size={20} /> Static prototype · Aethermind 2026, Round 1 · All names and amounts are synthetic
+            <Logo size={20} /> {team.name} · Aethermind 2026, Round 1 · Static prototype with synthetic demo data
           </span>
         </footer>
       </main>

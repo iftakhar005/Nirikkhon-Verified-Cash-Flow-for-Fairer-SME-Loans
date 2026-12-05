@@ -5,6 +5,11 @@
 // ---------------------------------------------------------------------------
 import { emi, principalFromEmi } from './format.js';
 
+export const team = {
+  name: 'Team SpongeBob SquarePants',
+  members: ['Iftakhar Majumder (leader)', 'Azmain Elahi'],
+};
+
 export const BANK = '[Bank name]';
 export const BRANCH = `${BANK} — Mirpur Branch`;
 

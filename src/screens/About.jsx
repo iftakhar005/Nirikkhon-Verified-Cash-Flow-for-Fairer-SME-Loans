@@ -1,4 +1,5 @@
 import { Icon, Logo } from '../components/ui.jsx';
+import { team } from '../data.js';
 import { go, useDemo } from '../store.jsx';
 
 const STEPS = [
@@ -75,10 +76,19 @@ export default function About() {
         </div>
       </section>
 
+      <section className="card">
+        <div className="card-body">
+          <h2 className="card-title">{team.name}</h2>
+          <ul className="about-list">
+            {team.members.map((m) => <li key={m}>{m}</li>)}
+          </ul>
+        </div>
+      </section>
+
       <div className="about-note">
         <Icon name="alert" size={16} />
         <span>
-          Static mockup for Aethermind 2026 Round 1. No backend or AI code yet; built Dec 11–20. All names, accounts and amounts are synthetic.
+          Static mockup for Aethermind 2026 Round 1. No backend or AI code yet; built Dec 11–20. All borrower and officer names, accounts and amounts are synthetic.
         </span>
       </div>
     </div>

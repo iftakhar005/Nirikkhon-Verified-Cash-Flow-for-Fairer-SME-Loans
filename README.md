@@ -60,7 +60,7 @@ Best at 1440×900 or 1920×1080. Every file screen shows a 6-step progress bar a
 4. **Evidence** (~30 s): the headline says *This statement was edited*. Click **Show the maths on the statement** and point at the balance check: **36,210 + 12,000 = 48,210 ≠ 98,210**. Click **Flag 2** (the statement scrolls to the round trip and the bKash page appears), then **Flag 3**. Optionally press **Ask borrower for original** on flag 1 (it shows up in the memo and audit log).
 5. **Cash flow** (~20 s): watch **Tk 4.9 lakh** strike through and count down to **Tk 2.1 lakh**; the waterfall shows what was removed and why.
 6. **Loan size** (~20 s): Tk 2,80,000 passes, Tk 5,00,000 fails. Drag the slider (or use arrow keys) to 23%: the recommendation flips to *Fails*; back to 22% it passes. **Back to 20% default** resets it.
-7. **Memo** (~20 s): click a number chip (e.g. **Tk 98,210**) to jump to its source row, come back, switch to **বাংলা**, then press **Replay**: five checks tick off and it ends with **0 differences**.
+7. **Memo** (~20 s): click a number chip (e.g. **Tk 98,210**) to jump to its source row, come back, switch to **বাংলা**, then press **Replay**: five checks tick off and it ends with **0 differences**. Finish by recording an **Officer decision** and showing it in the audit log.
 
 To start over at any time: **Reset demo** in the sidebar.
 
@@ -89,6 +89,8 @@ Hash-based routing, so no server rewrites are needed.
 - **Cash flow:** animated claimed → verified hero (Tk 4.9 → 2.1 lakh) and a step-down waterfall of what was removed and why, each flagged step linking to its evidence.
 - **Loan sizing:** pass/fail zones under the slider with the ~22.4% break point marked in words; verdicts say how far under/over the safe limit; a reset-to-20% button.
 - **Memo:** Replay ticks through five checks and ends with a large "0 differences"; the requested-amount chip now links to loan sizing.
+- **Officer decision:** approve, approve a different amount (with a live instalment check), hold or decline; kept in the browser and written to the audit log.
+- **Conditional recommendation:** loan sizing and the memo say next to the recommendation that an original bank statement is needed while flag 1 is unexplained.
 - **Empty state:** the 0-flag sample file in the queue opens a short "No flags" panel.
 - **Intake:** ~4-second simulated processing with a progress bar, counting transactions and a Skip button; it plays once per demo run, then a "3 things need attention" summary links straight to each flag.
 - **Design system:** one token set (colour, spacing, radius, type scale, motion) in `src/styles.css`; brand colours aligned to the deck (teal `#0E6E62`, mint `#8FD8C6`, amber `#E3A019` with dark text); consistent buttons, cards, badges and tables.
@@ -153,8 +155,10 @@ npm run preview  # serve the production build
 
 ## Team
 
-- [Member 1]
-- [Member 2]
+**Team SpongeBob SquarePants**
+
+- Iftakhar Majumder (team leader)
+- Azmain Elahi
 
 ## AI tools used
 
@@ -171,4 +175,4 @@ All AI outputs are decision support. The credit officer makes the final decision
 
 ## License
 
-[MIT](LICENSE) © 2026 [Team name]
+[MIT](LICENSE) © 2026 Team SpongeBob SquarePants

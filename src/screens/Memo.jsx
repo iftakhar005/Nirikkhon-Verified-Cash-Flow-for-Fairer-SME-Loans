@@ -3,6 +3,8 @@ import { BRANCH, EMI_RECOMMENDED, EMI_REQUESTED, TOTAL_TX, borrower, files, offi
 import { nowStamp, tk } from '../format.js';
 import { Badge, Card, Chip, Icon, ScreenHead, StepNav } from '../components/ui.jsx';
 import { prefersReducedMotion, useDemo } from '../store.jsx';
+import Condition from '../components/Condition.jsx';
+import Decision, { DECISIONS, decisionText } from '../components/Decision.jsx';
 
 // What the replay re-computes and compares, in order.
 const REPLAY_CHECKS = [
@@ -59,6 +61,7 @@ function MemoEN({ flag1 }) {
         Recommend <Chip to="/sizing">{tk(280000)}</Chip> over <Chip to="/sizing">24 months</Chip> at 14% p.a., instalment{' '}
         <Chip to="/sizing">{tk(EMI_REC)}/month</Chip>, instead of the requested {tk(500000)}.
       </div>
+      <Condition />
 
       <h3>5. Reasons</h3>
       <ul>
@@ -122,6 +125,7 @@ function MemoBN({ flag1 }) {
         চাওয়া ৫,০০,০০০ টাকার বদলে ১৪% বার্ষিক সুদে <Chip to="/sizing">২৪ মাসের</Chip> জন্য <Chip to="/sizing">২,৮০,০০০ টাকা</Chip>, মাসিক কিস্তি{' '}
         <Chip to="/sizing">১৩,৪৪৪ টাকা</Chip>।
       </div>
+      <Condition lang="bn" />
 
       <h3>৫. কারণ</h3>
       <ul>
@@ -151,7 +155,7 @@ export default function Memo() {
   const [lang, setLang] = useState('en');
   // step: -1 idle, 0..n running, n done
   const [replay, setReplay] = useState({ step: -1, at: null });
-  const { audit, log, flagStatus } = useDemo();
+  const { audit, log, flagStatus, decision } = useDemo();
   const n = REPLAY_CHECKS.length;
   const running = replay.step >= 0 && replay.step < n;
   const finished = replay.step === n;
@@ -207,11 +211,13 @@ export default function Memo() {
           <div className="decision">
             <div className="decision-t">Officer decision (not made by Nirikkhon)</div>
             <div className="decision-opts">
-              <span className="opt">☐ Approve as recommended</span>
-              <span className="opt">☐ Approve a different amount</span>
-              <span className="opt">☐ Decline</span>
-              <span className="opt">☐ Hold for original statement</span>
+              {DECISIONS.map((o) => (
+                <span key={o.id} className={decision?.choice === o.id ? 'opt opt-on' : 'opt'}>
+                  {decision?.choice === o.id ? '☑' : '☐'} {o.label}
+                </span>
+              ))}
             </div>
+            {decision && <p className="decision-rec">Recorded by {officer.name}: {decisionText(decision)}{decision.reason ? ` Reason: ${decision.reason}` : ''}</p>}
           </div>
 
           <footer className="memo-foot">
@@ -251,6 +257,8 @@ export default function Memo() {
               </div>
             )}
           </Card>
+
+          <Decision />
 
           <Card title="Audit log" sub="Who did what, when. Officer overrides always carry a reason." pad={false}>
             <ol className="audit" tabIndex={0} aria-label="Audit log entries, newest first">

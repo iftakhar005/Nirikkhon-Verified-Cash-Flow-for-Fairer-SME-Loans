@@ -52,6 +52,7 @@ export function DemoProvider({ children }) {
   const [stress, setStress] = useState(0.2);
   const [intakeDone, setIntakeDone] = useState(false);
   const [hintsOn, setHintsOn] = useState(true);
+  const [decision, setDecision] = useState(null);
   const [dismissed, setDismissed] = useState({});
   const [resetCount, setResetCount] = useState(0);
 
@@ -68,6 +69,7 @@ export function DemoProvider({ children }) {
     setIntakeDone(false);
     setDismissed({});
     setHintsOn(true);
+    setDecision(null);
     setResetCount((n) => n + 1);
   }, []);
 
@@ -89,12 +91,14 @@ export function DemoProvider({ children }) {
       setIntakeDone,
       hintsOn,
       setHintsOn,
+      decision,
+      setDecision,
       dismissed,
       dismissHint: (key) => setDismissed((d) => ({ ...d, [key]: true })),
       resetDemo,
       resetCount,
     }),
-    [flagStatus, flagNotes, extraAudit, log, request, stress, intakeDone, hintsOn, dismissed, resetDemo, resetCount],
+    [flagStatus, flagNotes, extraAudit, log, request, stress, intakeDone, hintsOn, decision, dismissed, resetDemo, resetCount],
   );
   return <DemoCtx.Provider value={value}>{children}</DemoCtx.Provider>;
 }
