@@ -151,7 +151,7 @@ npm run preview  # serve the production build
 ## Sustainable Development Goals
 
 - **SDG 9.3:** increase access of small-scale enterprises to financial services, including affordable credit. Indicator **9.3.2**: proportion of small-scale industries with a loan or line of credit.
-- **SDG 8.3:** support the growth of micro, small and medium-sized enterprises, including through access to financial services.
+
 
 ## Team
 
