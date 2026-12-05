@@ -123,7 +123,7 @@ export default function Evidence({ params }) {
               <span className="doc-src">Source: Statement_May-Oct_2026.pdf</span>
             </div>
             <div className="table-wrap">
-              <table className="stmt">
+              <table className="stmt stmt-bank">
                 <caption className="sr-only">Bank statement rows 31 to 44. Rows for flag {flag.id} are marked “flagged”.</caption>
                 <thead>
                   <tr>

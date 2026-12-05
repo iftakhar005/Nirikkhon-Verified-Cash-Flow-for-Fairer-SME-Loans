@@ -204,6 +204,7 @@ export default function CashFlow() {
         sub="6-month totals in Tk lakh: 29.4 lakh came in, 12.6 lakh was real sales. That is Tk 4.9 lakh → Tk 2.1 lakh a month. Flagged steps link to their evidence."
       >
         <Waterfall />
+        <p className="wf-swipe" aria-hidden="true">Swipe the chart sideways to see all steps →</p>
         <ol className="wf-why">
           {reconciliation.map((r, i) => {
             const info = STEP_INFO[i];
